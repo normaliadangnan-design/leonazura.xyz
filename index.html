@@ -87,6 +87,11 @@ button{font-family:inherit}
 .ld-title.done span{opacity:1;animation:none}
 .ld-title.done span.g{animation:gl .35s steps(2) 2}
 
+/* bilog na photo sa loading screen */
+.ld-photo{display:block;width:clamp(96px,26vw,140px);height:auto;aspect-ratio:1/1;border-radius:50%;object-fit:cover;object-position:center;border:2px solid rgba(255,255,255,.7);box-shadow:0 0 0 6px rgba(255,255,255,.08),0 0 28px rgba(255,255,255,.25),0 8px 24px #000;animation:ldPhoto .8s cubic-bezier(.2,1.3,.3,1) both}
+.ld-photo[hidden]{display:none}
+@keyframes ldPhoto{from{opacity:0;transform:scale(.6);filter:blur(8px)}}
+
 .loading-text{position:relative;z-index:1;font-family:"Fredoka",sans-serif;font-size:clamp(.9rem,2.4vw,1.1rem);color:rgba(244,244,245,.75);letter-spacing:.06em;text-align:center;padding:0 20px;text-shadow:0 0 10px #000,0 0 20px #000;min-height:1.4em}
 .caret{display:inline-block;width:2px;height:1em;background:#fff;margin-left:3px;vertical-align:-.12em;animation:blink .8s steps(1) infinite}
 #loading-screen.typed .caret{display:none}
@@ -135,7 +140,7 @@ body.gif-on #bgm{display:block}
 @keyframes hue{to{filter:hue-rotate(360deg)}}
 #stars{position:fixed;inset:0;z-index:0}
 
-@media(max-height:600px){.ld-title{font-size:2.4rem}#loading-screen{gap:12px}}
+@media(max-height:600px){.ld-title{font-size:2.4rem}.ld-photo{width:80px}#loading-screen{gap:12px}}
 
 /* background effects */
 .stage{position:relative;z-index:1;min-height:100vh;display:flex;align-items:center;justify-content:center;gap:34px;padding:40px 20px 64px;perspective:1400px}
@@ -329,6 +334,7 @@ body.entered .dock{opacity:1;pointer-events:auto}
   .card.visible{animation:fade .4s both}
   .top,.frame img,.name,.name:hover,.blob,.mt,.enter,.sk,.av.sk::before{animation:none!important}
   .ld-title span{opacity:1;animation:none}
+  .ld-photo{animation:none}
   .enter::before,.vpill svg,body.entered .soc a{animation:none}
   .loading-dots span,.bub,.eqi i,.dot,.trk,.fadein,#playIc.swap,.caret,.badge{animation:none!important}
   .av:hover,.ctl button:hover,.pill:hover,.soc a:hover,.badge:hover,.dockbtn:hover{transform:none}
@@ -403,6 +409,7 @@ body.card-gif-on .mid .row{background:color-mix(in srgb,var(--row) 72%,transpare
   <video id="loadingVid" class="loading-gif" muted loop playsinline autoplay hidden></video>
   <div class="ld-vig" aria-hidden="true"></div>
   <div class="ld-center">
+    <img class="ld-photo" id="ldPhoto" alt="" hidden>
     <h1 class="ld-title" id="ldTitle"></h1>
   </div>
   <div class="loading-text">
@@ -537,6 +544,7 @@ const TRACKS = [
   { title: "COUNT 2 10", artist: "gaspari x hellmerry", src: "COUNT 2 10 - gaspari x hellmerry (OLV).mp3", cover: "gaspari.png", lyrics: [] },
 ];
 const LOADING_GIF   = "leon1.mp4";   /* pwede ring "leon.mp4" / "leon.webm" */
+const LOADING_PHOTO = "leon2.jpg";   /* bilog na photo sa loading screen; "" kung ayaw */
 const LOADING_TEXT  = "Kung ang english ng matigas na bato ay hard rock, pwede ba kitang ma-hardfuck?";
 const LOADING_DELAY = 3000;
 const BIO = ["Theyluv • Leon", "Music • Young God", "HTRB3511", "Dm me on Discord!"];
@@ -711,6 +719,15 @@ setMarq(TAGLINE);
     gif.style.display = "none"; vid.hidden = false; vid.onerror = () => { vid.style.display = "none"; };
     vid.src = LOADING_GIF; const pp = vid.play(); if (pp && pp.catch) pp.catch(() => {});
   } else gif.src = LOADING_GIF;
+}
+/* bilog na photo sa loading screen */
+{
+  const p = $("ldPhoto");
+  if (LOADING_PHOTO) {
+    p.onload = () => { p.hidden = false; };
+    p.onerror = () => { p.hidden = true; };
+    p.src = encodeURI(LOADING_PHOTO);
+  }
 }
 {
   const chars = Array.from(LOADING_TEXT), lt = $("loadingText"), ls = $("loading-screen");

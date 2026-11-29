@@ -78,6 +78,8 @@ button{font-family:inherit}
 .ld-fx{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 .ld-vig{position:absolute;inset:0;background:radial-gradient(circle var(--fr,200px) at var(--fx,50%) var(--fy,45%),transparent 0,rgba(0,0,0,.93) 100%)}
 
+#loading-screen.has-gif .ld-vig{background:radial-gradient(circle var(--fr,200px) at var(--fx,50%) var(--fy,45%),rgba(0,0,0,.15) 0,rgba(0,0,0,.6) 100%)}
+
 .ld-center{position:relative;z-index:1;display:grid;justify-items:center;gap:14px}
 .ld-title{margin:0;padding-left:.14em;font-family:"Fredoka",sans-serif;font-weight:700;font-size:clamp(2.6rem,10vw,4.8rem);letter-spacing:.14em;line-height:1;color:#fff;text-shadow:0 0 24px rgba(255,255,255,.25),0 4px 18px #000}
 .ld-title span{display:inline-block;opacity:0;animation:ldIn .8s cubic-bezier(.2,1.3,.3,1) forwards;animation-delay:calc(.25s + var(--i,0) * .13s)}
@@ -117,10 +119,11 @@ button{font-family:inherit}
 
 /* background */
 #bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
-body[data-bg="media"] #bg,body[data-bg="plain"] #bg{display:none}
+body[data-bg="plain"] #bg,body.gif-on #bg{display:none}
 #bgm{position:fixed;inset:0;z-index:0;pointer-events:none;display:none;background:#000}
-body[data-bg="media"] #bgm{display:block}
-#bgm video,#bgm img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55}
+body.gif-on #bgm{display:block}
+#bgm [hidden]{display:none}
+#bgm video,#bgm img,#bgm canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55}
 #bgm::after{content:"";position:absolute;inset:0;background:var(--bgovl)}
 .blob{position:absolute;width:55vmax;height:55vmax;border-radius:50%;background:radial-gradient(circle,var(--bc,rgba(255,255,255,.4)),transparent 68%);opacity:calc(.16 + var(--lvl,0)*.4);transform:scale(calc(1 + var(--lvl,0)*.25));animation:drift 26s ease-in-out infinite alternate;will-change:transform,opacity}
 .b1{--bc:var(--a1,rgba(120,140,255,.55));left:-15vmax;top:-20vmax}
@@ -373,6 +376,10 @@ body.entered .soc a{animation:sIn .6s cubic-bezier(.2,1.4,.3,1) backwards;animat
 /* lite mode (mahinang device) */
 html.lite *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 html.lite .blob{animation:none}
+#nTx{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+#aMore{white-space:pre-line;overflow-wrap:anywhere}
+.badge.tag{width:auto;display:inline-flex;align-items:center;gap:4px;padding:0 8px;font-size:.75rem;font-weight:600}
+.badge.tag img{width:14px;height:14px}
 </style>
 </head>
 <body>
@@ -422,9 +429,11 @@ html.lite .blob{animation:none}
       <div class="seg" data-key="theme"><button type="button" data-v="dark" aria-pressed="true">Dark</button><button type="button" data-v="light" aria-pressed="false">Light</button></div></div>
     <div class="prow"><span>Accent</span><div class="sw" id="sw"></div></div>
     <div class="prow"><span>Background</span>
-      <div class="seg" data-key="bg"><button type="button" data-v="blobs" aria-pressed="true">Blobs</button><button type="button" data-v="media" id="bgMediaBtn" aria-pressed="false" hidden>Media</button><button type="button" data-v="plain" aria-pressed="false">Plain</button></div></div>
+      <div class="seg" data-key="bg"><button type="button" data-v="blobs" aria-pressed="true">Blobs</button><button type="button" data-v="plain" aria-pressed="false">Plain</button></div></div>
     <div class="prow"><span>Animations</span>
       <div class="seg" data-key="anim"><button type="button" data-v="on" aria-pressed="true">On</button><button type="button" data-v="off" aria-pressed="false">Paused</button></div></div>
+    <div class="prow" id="gifRow" hidden><span>GIF</span>
+      <div class="seg" data-key="gif"><button type="button" data-v="on" aria-pressed="true">On</button><button type="button" data-v="off" aria-pressed="false">Off</button></div></div>
   </div>
 </div>
 
@@ -446,7 +455,7 @@ html.lite .blob{animation:none}
       <div class="badges" id="badges" hidden></div>
       <div class="info sk" id="info"></div>
       <div class="row" id="rCustom" hidden><span class="ic" id="cIc"></span><div><div class="t">Status</div><div class="x" id="cTx"></div></div></div>
-      <div class="pair" id="pair">
+      <div class="pair one" id="pair">
         <div class="row" id="rNote" hidden><span class="ic">✎</span><div><div class="t">Note</div><div class="x" id="nTx"></div></div></div>
         <div class="row act" id="rAct"><span class="ic" id="aIc">💤</span><div><div class="t">Activity</div><div class="x" id="aNm">Walang activity ngayon</div><div class="s" id="aDt" hidden></div><div class="s" id="aSt" hidden></div><div class="s timer" id="aTm" hidden></div><div class="s" id="aMore" hidden></div></div></div>
       </div>
@@ -512,14 +521,15 @@ const TRACKS = [
   { title: "5 Mil", artist: "HELLMERRY · Gaspari · Jazz Chillin · Scoop Dogg · Buddahbeads", src: "5-mil_2RPY2b9n.mp3", cover: "mask.gif", lyrics: [] }, 
   { title: "COUNT 2 10", artist: "gaspari x hellmerry", src: "COUNT 2 10 - gaspari x hellmerry (OLV).mp3", cover: "gaspari.png", lyrics: [] },
 ];
-const LOADING_GIF   = "leon.gif";   /* pwede ring "leon.mp4" / "leon.webm" */
+const LOADING_GIF   = "leon1.mp4";   /* pwede ring "leon.mp4" / "leon.webm" */
 const LOADING_TEXT  = "Kung ang english ng matigas na bato ay hard rock, pwede ba kitang ma-hardfuck?";
 const LOADING_DELAY = 3000;
 const BIO = ["Theyluv • Leon", "Music • Young God", "HTRB3511", "Dm me on Discord!"];
 const WEATHER = { lat: 14.65, lon: 121.05, name: "Manila" };
-/* Background media option (lalabas ang "Media" sa settings kapag may nilagay ka) */
-const BG_VIDEO = "";   /* hal. "bg.mp4" o "bg.webm" (naka-mute, loop) */
-const BG_GIF   = "";   /* hal. "bg.gif" (kung walang BG_VIDEO) */
+
+
+/* GIF sa mismong website (background). Pwede .gif/.webp o .mp4/.webm. Iwanang "" kung ayaw. */
+const SITE_GIF = "leon2.mp4";
 /* ============================================= */
 
 const $ = (id) => document.getElementById(id);
@@ -541,16 +551,17 @@ const PH_HERO = svgUri('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300
 const PH_COVER = svgUri('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 100"><rect width="220" height="100" fill="#1a1a1c"/><g fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M98 66V32l36-8v34"/><circle cx="88" cy="68" r="10"/><circle cx="124" cy="60" r="10"/></g></svg>');
 
 /* ---------- settings (saved sa localStorage) ---------- */
-const DEFAULTS = { theme: "dark", accent: "auto", bg: "blobs", paused: false };
+const DEFAULTS = { theme: "dark", accent: "auto", bg: "blobs", paused: false, gif: true };
 const PRESETS = [["auto", "Auto (cover)", null], ["mono", "Mono", null], ["violet", "Violet", [139, 92, 246]], ["blue", "Blue", [59, 130, 246]], ["green", "Green", [34, 197, 94]], ["pink", "Pink", [236, 72, 153]], ["orange", "Orange", [249, 115, 22]]];
 const S = Object.assign({}, DEFAULTS);
 try { Object.assign(S, JSON.parse(localStorage.getItem("leon-settings") || "{}")); } catch (_) {}
 if (S.theme !== "light") S.theme = "dark";
-if (!["blobs", "media", "plain"].includes(S.bg)) S.bg = "blobs";
+if (!["blobs", "plain"].includes(S.bg)) S.bg = "blobs";
+S.gif = S.gif !== false;
 if (!PRESETS.some((p) => p[0] === S.accent)) S.accent = "auto";
 S.paused = !!S.paused;
 const saveS = () => { try { localStorage.setItem("leon-settings", JSON.stringify(S)); } catch (_) {} };
-let noMotion = REDUCE || S.paused, starCol = "#fff", accRGB = null, bgVid = null, coverUrl = null, accTok = 0;
+let noMotion = REDUCE || S.paused, starCol = "#fff", accRGB = null, coverUrl = null, accTok = 0;
 
 /* ---------- color helpers + accent ---------- */
 function rgb2hsl(r, g, b) {
@@ -615,27 +626,37 @@ function applyTheme() {
   starCol = S.theme === "light" ? "#2a2a30" : "#fff";
   if (accRGB) setAccent(accRGB);
 }
-const hasBgMedia = !!(BG_VIDEO || BG_GIF);
-function ensureBgMedia() {
-  if (bgVid || !hasBgMedia || $("bgm").firstChild) return;
-  let m;
-  if (BG_VIDEO) { m = document.createElement("video"); m.muted = true; m.setAttribute("muted", ""); m.loop = true; m.autoplay = true; m.playsInline = true; m.setAttribute("playsinline", ""); m.src = encodeURI(BG_VIDEO); bgVid = m; }
-  else { m = new Image(); m.alt = ""; m.decoding = "async"; m.src = encodeURI(BG_GIF); }
-  m.onerror = () => m.remove();
-  $("bgm").appendChild(m);
+let gifEl = null, gifStill = null, gifReady = false, gifFailed = false;
+function ensureGif() {
+  if (gifEl || gifFailed || !SITE_GIF) return;
+  const video = isVideo(SITE_GIF), m = document.createElement(video ? "video" : "img");
+  const ok = () => { gifReady = true; applyGif(); };
+  m.onerror = () => { gifFailed = true; gifReady = false; $("bgm").textContent = ""; applyGif(); };
+  if (video) { m.muted = true; m.setAttribute("muted", ""); m.loop = true; m.playsInline = true; m.setAttribute("playsinline", ""); m.onloadeddata = ok; }
+  else { m.alt = ""; m.onload = ok; }
+  gifEl = m; $("bgm").appendChild(m); m.src = encodeURI(SITE_GIF);
 }
-function applyBg() {
-  const mode = S.bg === "media" && !hasBgMedia ? "blobs" : S.bg;
-  document.body.setAttribute("data-bg", mode);
-  if (mode === "media") ensureBgMedia();
-  if (bgVid) { if (mode === "media" && !noMotion) bgVid.play().catch(() => {}); else bgVid.pause(); }
+function applyGif() {
+  if (S.gif) ensureGif();
+  const on = S.gif && gifReady;
+  document.body.classList.toggle("gif-on", on);
+  $("gifRow").hidden = !SITE_GIF || gifFailed;
+  if (!gifEl || !gifReady) return;
+  if (gifEl.tagName === "VIDEO") { if (on && !noMotion) gifEl.play().catch(() => {}); else gifEl.pause(); return; }
+  /* hindi napa-pause ang .gif, kaya still frame ang ipinapakita kapag naka-pause ang animations */
+  if (noMotion && !gifStill) {
+    gifStill = document.createElement("canvas"); gifStill.width = gifEl.naturalWidth; gifStill.height = gifEl.naturalHeight;
+    gifStill.getContext("2d").drawImage(gifEl, 0, 0); $("bgm").appendChild(gifStill);
+  }
+  gifEl.hidden = noMotion; if (gifStill) gifStill.hidden = !noMotion;
 }
+function applyBg() { document.body.setAttribute("data-bg", S.bg); }
 function applyMotion() {
   noMotion = REDUCE || S.paused;
   document.documentElement.classList.toggle("paused", S.paused);
   const cv = $("coverVid");
   if (cv.getAttribute("src")) { if (noMotion) cv.pause(); else cv.play().catch(() => {}); }
-  if (bgVid) { if (noMotion || document.body.getAttribute("data-bg") !== "media") bgVid.pause(); else bgVid.play().catch(() => {}); }
+  applyGif();
   if (noMotion) tiltReset();
 }
 
@@ -659,6 +680,8 @@ setMarq(TAGLINE);
 /* ---------- Loading + Tap to enter ---------- */
 {
   const gif = $("loadingGif"), vid = $("loadingVid");
+  const shown = () => $("loading-screen").classList.add("has-gif");
+  gif.onload = shown; vid.onloadeddata = shown;
   if (isVideo(LOADING_GIF)) {
     gif.style.display = "none"; vid.hidden = false; vid.onerror = () => { vid.style.display = "none"; };
     vid.src = LOADING_GIF; const pp = vid.play(); if (pp && pp.catch) pp.catch(() => {});
@@ -1141,7 +1164,6 @@ function renderSpotify() {
 /* ---------- settings panel ---------- */
 {
   const btn = $("setBtn"), panel = $("panel");
-  $("bgMediaBtn").hidden = !hasBgMedia;
   PRESETS.forEach(([key, label, rgb]) => {
     const b = el("button"); b.type = "button"; b.dataset.v = key; b.title = label; b.setAttribute("aria-label", "Accent: " + label);
     b.style.background = key === "auto" ? "conic-gradient(#ff5f6d,#ffc371,#47e891,#4db8ff,#a66bff,#ff5f6d)" : key === "mono" ? "linear-gradient(135deg,#fff,#555)" : "rgb(" + rgb.join(",") + ")";
@@ -1152,7 +1174,7 @@ function renderSpotify() {
     document.querySelectorAll(".seg").forEach((seg) => {
       const k = seg.dataset.key;
       seg.querySelectorAll("button").forEach((b) => {
-        const cur = k === "anim" ? (S.paused ? "off" : "on") : S[k];
+        const cur = k === "anim" ? (S.paused ? "off" : "on") : k === "gif" ? (S.gif ? "on" : "off") : S[k];
         b.setAttribute("aria-pressed", String(b.dataset.v === cur));
       });
     });
@@ -1163,6 +1185,7 @@ function renderSpotify() {
     if (k === "theme") { S.theme = v; applyTheme(); }
     else if (k === "bg") { S.bg = v; applyBg(); applyMotion(); }
     else if (k === "anim") { S.paused = v === "off"; applyMotion(); }
+    else if (k === "gif") { S.gif = v === "on"; applyGif(); }
     saveS(); syncUI();
   }));
   const setOpen = (o) => { panel.hidden = !o; btn.setAttribute("aria-expanded", String(o)); };
@@ -1246,7 +1269,7 @@ fetch("https://api.open-meteo.com/v1/forecast?latitude=" + WEATHER.lat + "&longi
 /* ---------- Discord via Lanyard ---------- */
 const STATUS = { online: "Online", idle: "Idle", dnd: "Do Not Disturb", offline: "Offline" };
 const FLAGS = [[1, "🛠️", "Discord Staff"], [2, "🤝", "Partnered Server Owner"], [4, "🎉", "HypeSquad Events"], [8, "🐛", "Bug Hunter"], [64, "🦁", "HypeSquad Bravery"], [128, "🧠", "HypeSquad Brilliance"], [256, "⚖️", "HypeSquad Balance"], [512, "⭐", "Early Supporter"], [16384, "🐞", "Bug Hunter Gold"], [131072, "🤖", "Early Verified Bot Developer"], [262144, "🛡️", "Certified Moderator"], [4194304, "💻", "Active Developer"]];
-let data = null, lastInfo = "", lastBadgeKey = -1, favSet = "";
+let data = null, lastInfo = "", lastBadgeKey = null, favSet = "";
 const flash = (id, v) => { const r = $(id); if (r.dataset.v !== undefined && r.dataset.v !== v) { r.classList.remove("upd"); void r.offsetWidth; r.classList.add("upd"); } r.dataset.v = v; };
 const avatarUrl = (u, size) => !u.avatar ? "https://cdn.discordapp.com/embed/avatars/" + Number((BigInt(u.id) >> 22n) % 6n) + ".png" : "https://cdn.discordapp.com/avatars/" + u.id + "/" + u.avatar + "." + (u.avatar.startsWith("a_") ? "gif" : "png") + "?size=" + size;
 const since = (u) => { try { return new Date(Number((BigInt(u.id) >> 22n) + 1420070400000n)).getFullYear(); } catch (_) { return ""; } };
@@ -1275,7 +1298,7 @@ function renderActivity(acts) {
     flash("rAct", "idle"); return;
   }
   const emo = ACT_EMO[a.type] || "🎮";
-  const big = a.assets ? assetUrl(a, a.assets.large_image) : "";
+  const big = a.assets ? assetUrl(a, a.assets.large_image || a.assets.small_image) : "";
   const ik = (big || "") + "|" + emo;
   if (ic.dataset.k !== ik) {
     ic.dataset.k = ik; ic.textContent = "";
@@ -1284,7 +1307,7 @@ function renderActivity(acts) {
   }
   setText("aNm", (ACT_VERB[a.type] || "Playing") + " " + (a.name || ""));
   line("aDt", a.details || ""); line("aSt", a.state || "");
-  line("aMore", list.length > 1 ? "+" + (list.length - 1) + " more" : "");
+  line("aMore", list.slice(1).map((x) => "+ " + (ACT_VERB[x.type] || "Playing") + " " + [x.name, x.details, x.state].filter(Boolean).join(" · ")).join("\n"));
   const ts = a.timestamps;
   actTimes = ts && (ts.start || ts.end) ? { start: ts.start || 0, end: ts.end || 0 } : null;
   flash("rAct", (a.name || "") + "|" + (a.details || "") + "|" + (a.state || ""));
@@ -1310,19 +1333,26 @@ function render() {
   if (asset) { const url = "https://cdn.discordapp.com/avatar-decoration-presets/" + asset + ".png?size=240&passthrough=true"; if (d.dataset.s !== url) { d.dataset.s = url; d.onerror = () => { d.onerror = null; d.src = url.replace("&passthrough=true", ""); }; d.src = url; } }
 
   const flags = Number(u.public_flags) || 0, bd = $("badges");
-  if (flags !== lastBadgeKey) {
-    lastBadgeKey = flags; bd.textContent = ""; let c = 0;
+  const g = u.primary_guild, tag = g && g.identity_enabled !== false && g.tag ? g : null;
+  const badgeKey = flags + "|" + (tag ? tag.tag + tag.identity_guild_id + tag.badge : "");
+  if (badgeKey !== lastBadgeKey) {
+    lastBadgeKey = badgeKey; bd.textContent = ""; let c = 0;
     FLAGS.forEach(([m, ic, nm]) => {
       if (flags & m) {
         const s = el("span", "badge", ic); s.title = nm; s.setAttribute("role", "img"); s.setAttribute("aria-label", nm);
         s.style.animationDelay = (c++ * 70) + "ms"; bd.appendChild(s);
       }
     });
+    if (tag) {
+      const s = el("span", "badge tag"); s.title = "Server tag";
+      if (tag.badge && tag.identity_guild_id) { const im = el("img"); im.alt = ""; im.onerror = () => im.remove(); im.src = "https://cdn.discordapp.com/clan-badges/" + tag.identity_guild_id + "/" + tag.badge + ".png?size=32"; s.appendChild(im); }
+      s.appendChild(document.createTextNode(tag.tag)); bd.appendChild(s); c++;
+    }
     bd.hidden = c === 0;
   }
 
   const st = data.discord_status || "offline"; $("dot").className = "dot " + st;
-  const devs = [["active_on_discord_desktop", "Desktop"], ["active_on_discord_web", "Web"], ["active_on_discord_mobile", "Mobile"]].filter(([k]) => data[k]);
+  const devs = [["active_on_discord_desktop", "Desktop"], ["active_on_discord_web", "Web"], ["active_on_discord_mobile", "Mobile"], ["active_on_discord_embedded", "Console"], ["active_on_discord_vr", "VR"]].filter(([k]) => data[k]);
   const yr = since(u);
   const info = [STATUS[st] || st].concat(devs.map((x) => x[1]), yr ? ["Since " + yr] : []).join(" · ");
   $("info").classList.remove("sk");
@@ -1341,7 +1371,10 @@ function render() {
   }
   const b = $("bub"); b.hidden = !short; if (short) b.textContent = (c.emoji && c.emoji.name ? c.emoji.name + " " : "") + c.state;
 
-  const note = data.kv && data.kv[NOTE_KEY]; $("rNote").hidden = !note; if (note) { $("nTx").textContent = note; flash("rNote", note); }
+  const kv = data.kv || {}, noteKey = Object.keys(kv).find((k) => k.toLowerCase() === NOTE_KEY.toLowerCase());
+  const note = String(kv[noteKey] || "").trim();
+  $("rNote").hidden = !note;
+  if (note) { $("nTx").textContent = note; $("nTx").title = note; flash("rNote", note); }
   $("pair").classList.toggle("one", !note);
 
   renderActivity(acts);
@@ -1359,9 +1392,9 @@ const fail = (t) => {
 };
 async function loadREST(n) {
   try {
-    const j = await (await fetch("https://api.lanyard.rest/v1/users/" + DISCORD_ID)).json();
+    const j = await (await fetch("https://api.lanyard.rest/v1/users/" + DISCORD_ID, { cache: "no-store" })).json();
     if (!j.success) return fail("User not found. Sumali sa discord.gg/lanyard.");
-    data = j.data; render();
+    if (!data) { data = j.data; render(); }   /* huwag patungan ang mas bagong data galing WebSocket */
   } catch (_) {
     if (data) return;
     if (n < 3) setTimeout(() => loadREST(n + 1), 1500 * Math.pow(2, n));

@@ -380,6 +380,20 @@ html.lite .blob{animation:none}
 #aMore{white-space:pre-line;overflow-wrap:anywhere}
 .badge.tag{width:auto;display:inline-flex;align-items:center;gap:4px;padding:0 8px;font-size:.75rem;font-weight:600}
 .badge.tag img{width:14px;height:14px}
+/* GIF sa background ng profile card */
+.cardbg{position:absolute;inset:0;z-index:0;overflow:hidden;border-radius:inherit;pointer-events:none;display:none}
+.cardbg video,.cardbg img,.cardbg canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cardbg [hidden]{display:none}
+.cardbg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 0,color-mix(in srgb,var(--card2) 76%,transparent) 42%)}
+body.card-gif-on .cardbg{display:block}
+body.card-gif-on .mid .top{background:none;animation:none;z-index:1}
+body.card-gif-on .mid .body{position:relative;z-index:1;text-shadow:0 1px 4px var(--card2)}
+body.card-gif-on .mid .row{background:color-mix(in srgb,var(--row) 72%,transparent)}
+/* glow ng views */
+.vpill{padding:6px 12px;border-radius:999px;border:1px solid rgba(var(--acc-rgb),.55);background:rgba(var(--acc-rgb),.1);color:var(--text);box-shadow:0 0 8px rgba(var(--acc-rgb),.55),0 0 18px rgba(var(--acc-rgb),.35),inset 0 0 8px rgba(var(--acc-rgb),.2);text-shadow:0 0 8px rgba(var(--acc-rgb),.9);animation:vglow 2.2s ease-in-out infinite}
+.vpill svg{filter:drop-shadow(0 0 4px rgb(var(--acc-rgb)))}
+@keyframes vglow{50%{box-shadow:0 0 14px rgba(var(--acc-rgb),.85),0 0 30px rgba(var(--acc-rgb),.55),inset 0 0 12px rgba(var(--acc-rgb),.3)}}
+@media(prefers-reduced-motion:reduce){.vpill{animation:none}}
 </style>
 </head>
 <body>
@@ -442,6 +456,7 @@ html.lite .blob{animation:none}
   <section class="card left" aria-label="Picture"><div class="frame"><img id="hero" alt="" decoding="async" loading="lazy"></div></section>
 
   <section class="card mid" aria-label="Discord profile">
+    <div class="cardbg" id="cardBg" aria-hidden="true"></div>
     <div class="top"><div class="greet" id="greet"></div></div>
     <div class="body">
       <div class="av sk" id="avBox">
@@ -530,6 +545,8 @@ const WEATHER = { lat: 14.65, lon: 121.05, name: "Manila" };
 
 /* GIF sa mismong website (background). Pwede .gif/.webp o .mp4/.webm. Iwanang "" kung ayaw. */
 const SITE_GIF = "leon2.mp4";
+/* GIF/video sa background ng profile card (gitnang card) */
+const CARD_GIF = "leon2.mp4";
 /* ============================================= */
 
 const $ = (id) => document.getElementById(id);
@@ -626,29 +643,37 @@ function applyTheme() {
   starCol = S.theme === "light" ? "#2a2a30" : "#fff";
   if (accRGB) setAccent(accRGB);
 }
-let gifEl = null, gifStill = null, gifReady = false, gifFailed = false;
-function ensureGif() {
-  if (gifEl || gifFailed || !SITE_GIF) return;
-  const video = isVideo(SITE_GIF), m = document.createElement(video ? "video" : "img");
-  const ok = () => { gifReady = true; applyGif(); };
-  m.onerror = () => { gifFailed = true; gifReady = false; $("bgm").textContent = ""; applyGif(); };
-  if (video) { m.muted = true; m.setAttribute("muted", ""); m.loop = true; m.playsInline = true; m.setAttribute("playsinline", ""); m.onloadeddata = ok; }
-  else { m.alt = ""; m.onload = ok; }
-  gifEl = m; $("bgm").appendChild(m); m.src = encodeURI(SITE_GIF);
+/* isang GIF/video layer: ginagamit sa website background at sa profile card */
+function gifLayer(src, boxId, onClass) {
+  let m = null, still = null, ready = false;
+  const L = { failed: !src };
+  L.apply = () => {
+    const box = $(boxId);
+    if (S.gif && !m && !L.failed) {
+      const video = isVideo(src); m = document.createElement(video ? "video" : "img");
+      const ok = () => { ready = true; applyGif(); };
+      m.onerror = () => { L.failed = true; ready = false; box.textContent = ""; applyGif(); };
+      if (video) { m.muted = true; m.setAttribute("muted", ""); m.loop = true; m.autoplay = true; m.playsInline = true; m.setAttribute("playsinline", ""); m.onloadeddata = ok; }
+      else { m.alt = ""; m.onload = ok; }
+      box.appendChild(m); m.src = encodeURI(src);
+    }
+    const on = S.gif && ready;
+    document.body.classList.toggle(onClass, on);
+    if (!m || !ready) { if (m && m.tagName === "VIDEO" && !S.gif) m.pause(); return; }
+    if (m.tagName === "VIDEO") { if (on && !noMotion) m.play().catch(() => {}); else m.pause(); return; }
+    /* hindi napa-pause ang .gif, kaya still frame ang ipinapakita kapag naka-pause ang animations */
+    if (noMotion && !still) {
+      still = document.createElement("canvas"); still.width = m.naturalWidth; still.height = m.naturalHeight;
+      still.getContext("2d").drawImage(m, 0, 0); box.appendChild(still);
+    }
+    m.hidden = noMotion; if (still) still.hidden = !noMotion;
+  };
+  return L;
 }
+const gifLayers = [gifLayer(SITE_GIF, "bgm", "gif-on"), gifLayer(CARD_GIF, "cardBg", "card-gif-on")];
 function applyGif() {
-  if (S.gif) ensureGif();
-  const on = S.gif && gifReady;
-  document.body.classList.toggle("gif-on", on);
-  $("gifRow").hidden = !SITE_GIF || gifFailed;
-  if (!gifEl || !gifReady) return;
-  if (gifEl.tagName === "VIDEO") { if (on && !noMotion) gifEl.play().catch(() => {}); else gifEl.pause(); return; }
-  /* hindi napa-pause ang .gif, kaya still frame ang ipinapakita kapag naka-pause ang animations */
-  if (noMotion && !gifStill) {
-    gifStill = document.createElement("canvas"); gifStill.width = gifEl.naturalWidth; gifStill.height = gifEl.naturalHeight;
-    gifStill.getContext("2d").drawImage(gifEl, 0, 0); $("bgm").appendChild(gifStill);
-  }
-  gifEl.hidden = noMotion; if (gifStill) gifStill.hidden = !noMotion;
+  gifLayers.forEach((L) => L.apply());
+  $("gifRow").hidden = gifLayers.every((L) => L.failed);
 }
 function applyBg() { document.body.setAttribute("data-bg", S.bg); }
 function applyMotion() {

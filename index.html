@@ -522,9 +522,8 @@ body.card-gif-on .mid .row{background:color-mix(in srgb,var(--row) 72%,transpare
 <script>
 /* ================= EDIT DITO ================= */
 const DISCORD_ID = "1250654354344775703";
-const NOTE_KEY   = "KANTUTIN";
 const IMAGE_URL  = "leon2.jpg";
-const TAGLINE    = "@htrb.3511";
+const TAGLINE    = "@htrb3511";
 const SOCIALS = [
   { icon: "discord",   url: "https://discord.com/users/1250654354344775703", label: "Discord" },
   { icon: "tiktok",    url: "https://www.tiktok.com/@leonexclsv_",           label: "TikTok" },
@@ -1413,7 +1412,10 @@ function render() {
   }
   const b = $("bub"); b.hidden = !short; if (short) b.textContent = (c.emoji && c.emoji.name ? c.emoji.name + " " : "") + c.state;
 
-  const kv = data.kv || {}, noteKey = Object.keys(kv).find((k) => k.toLowerCase() === NOTE_KEY.toLowerCase());
+  /* kung ano ang naka-save sa Lanyard kv: "note" ang uuna, kung wala, ang unang may laman */
+  const kv = data.kv || {};
+  const keys = Object.keys(kv).filter((k) => String(kv[k] || "").trim());
+  const noteKey = keys.find((k) => k.toLowerCase() === "note") || keys[0];
   const note = String(kv[noteKey] || "").trim();
   $("rNote").hidden = !note;
   if (note) { $("nTx").textContent = note; $("nTx").title = note; flash("rNote", note); }

@@ -394,6 +394,71 @@ body.card-gif-on .mid .row{background:color-mix(in srgb,var(--row) 72%,transpare
 .vpill svg{filter:drop-shadow(0 0 4px rgb(var(--acc-rgb)))}
 @keyframes vglow{50%{box-shadow:0 0 14px rgba(var(--acc-rgb),.85),0 0 30px rgba(var(--acc-rgb),.55),inset 0 0 12px rgba(var(--acc-rgb),.3)}}
 @media(prefers-reduced-motion:reduce){.vpill{animation:none}}
+/* ===== bagong itsura ===== */
+/* 1+2: glass at iisang kulay */
+.card{background:color-mix(in srgb,var(--card1) 46%,transparent);backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%);border-color:rgba(var(--acc-rgb),.24);box-shadow:0 24px 60px var(--shadow),0 0 30px rgba(var(--acc-rgb),.12),inset 0 1px 0 rgba(255,255,255,.06)}
+html.lite .card{background:color-mix(in srgb,var(--card1) 88%,transparent)}
+.row{background:color-mix(in srgb,var(--row) 55%,transparent);border-color:rgba(var(--acc-rgb),.18)}
+.row.upd{animation-name:fadein}
+.soc a,.ctl button{border-color:rgba(var(--acc-rgb),.28)}
+.ctl button.big{box-shadow:0 0 22px rgba(var(--acc-rgb),.45)}
+.tr i,.tr i::after{background:rgb(var(--acc-rgb))}
+input[type=range]{background:linear-gradient(90deg,rgb(var(--acc-rgb)) var(--p,70%),var(--track) var(--p,70%))}
+/* 3: ilaw sa gilid */
+.card::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:radial-gradient(220px circle at var(--mx,50%) var(--my,50%),rgba(var(--acc-rgb),.95),transparent 70%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;opacity:0;transition:opacity .3s;z-index:3}
+@media(hover:hover){.card:hover::before{opacity:1}}
+/* 4: mas malinis na profile card */
+.mid .top{height:92px;background:linear-gradient(135deg,rgba(var(--acc-rgb),.5),rgba(var(--acc-rgb),.05))}
+.mid .body{margin-top:-62px;gap:7px}
+/* 6: nameplate sa likod ng pangalan */
+.namewrap{position:relative;width:100%;display:grid;justify-items:center;align-items:center}
+.plate{position:absolute;inset:0;overflow:hidden;border-radius:var(--r-md);display:none}
+.plate video,.plate img{width:100%;height:100%;object-fit:cover;object-position:right center;display:block}
+.plate::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.28)}
+.namewrap.has-plate{min-height:58px}
+.namewrap.has-plate .plate{display:block}
+.namewrap .name{position:relative;margin-top:0;max-width:100%;overflow-wrap:anywhere;padding:4px 8px}
+.namewrap.has-plate .name{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#fff;text-shadow:0 2px 8px #000}
+.namewrap .name.sk{background:linear-gradient(90deg,var(--chip) 25%,var(--chip2) 50%,var(--chip) 75%);background-size:200% 100%}
+/* 5: pantay na tatlong card */
+@media(min-width:1021px){
+  .left{height:var(--cardH,auto);display:flex;flex-direction:column}
+  .left .frame{position:relative;flex:1;min-height:0;aspect-ratio:auto}
+  .left .frame img{position:absolute;inset:0}
+  .right{min-height:var(--cardH,0);display:flex;flex-direction:column;justify-content:center}
+}
+/* 7: vinyl */
+.cw{position:relative;width:min(190px,62%);margin:14px auto;border-radius:50%;flex:none;background:#0b0b0c;padding:7px;box-shadow:0 10px 26px rgba(0,0,0,.5),0 0 calc(12px + var(--lvl,0)*30px) rgba(var(--acc-rgb),.35);animation:vinyl 9s linear infinite;animation-play-state:paused}
+.playing .cw{animation-play-state:running}
+.cw .cover{aspect-ratio:1;border-radius:50%}
+.cw::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;background:radial-gradient(circle,#0b0b0c 0 4%,rgb(var(--acc-rgb)) 4.5% 7%,transparent 7.5%),repeating-radial-gradient(circle,transparent 0 5px,rgba(0,0,0,.22) 5px 6px),conic-gradient(from 20deg,transparent,rgba(255,255,255,.14),transparent 20%,transparent 50%,rgba(255,255,255,.1),transparent 70%)}
+@keyframes vinyl{to{rotate:360deg}}
+/* 8: kulay ng bawat app */
+.soc a:is(:hover,:focus-visible){color:#fff;border-color:transparent}
+.soc a[aria-label="Discord"]:is(:hover,:focus-visible){background:#5865f2;box-shadow:0 8px 22px rgba(88,101,242,.6)}
+.soc a[aria-label="TikTok"]:is(:hover,:focus-visible){background:#010101;box-shadow:-5px 6px 16px rgba(37,244,238,.6),5px 6px 16px rgba(254,44,85,.6)}
+.soc a[aria-label="Instagram"]:is(:hover,:focus-visible){background:linear-gradient(45deg,#f09433,#dc2743 50%,#8a3ab9);box-shadow:0 8px 22px rgba(220,39,67,.55)}
+.soc a[aria-label="Facebook"]:is(:hover,:focus-visible){background:#1877f2;box-shadow:0 8px 22px rgba(24,119,242,.6)}
+.soc a[aria-label="Roblox"]:is(:hover,:focus-visible){background:#e2231a;box-shadow:0 8px 22px rgba(226,35,26,.6)}
+/* 9: sunod-sunod na paglitaw */
+body.intro .mid .body>:not(.soc):not([hidden]){animation:fadein .6s ease backwards}
+body.intro .mid .body>:nth-child(2){animation-delay:.45s}
+body.intro .mid .body>:nth-child(3){animation-delay:.55s}
+body.intro .mid .body>:nth-child(4){animation-delay:.65s}
+body.intro .mid .body>:nth-child(5){animation-delay:.75s}
+body.intro .mid .body>:nth-child(6){animation-delay:.85s}
+body.intro .mid .body>:nth-child(n+7){animation-delay:.95s}
+body.intro .mid .body>.meta{animation-delay:1.3s}
+/* 10+11: mas kalmado */
+.blob{opacity:.28}
+.marq{height:28px;font-size:.7rem;opacity:.7}
+.mt{animation-duration:75s}
+/* 12: maliit na empty state */
+.row.idle{padding:7px 12px;align-items:center}
+.row.idle .t{display:none}
+.row.idle .x{font-size:.82rem;font-weight:500;color:var(--muted)}
+.row.idle .ic,.row.act.idle .ic{width:28px;height:28px;font-size:15px;display:grid;place-items:center}
+@media(prefers-reduced-motion:reduce){.cw,body.intro .mid .body>*{animation:none!important}}
 </style>
 </head>
 <body>
@@ -466,14 +531,14 @@ body.card-gif-on .mid .row{background:color-mix(in srgb,var(--row) 72%,transpare
         <span class="dot" id="dot"></span>
         <div class="bub" id="bub" hidden></div>
       </div>
-      <div class="name sk" id="dn"></div>
+      <div class="namewrap" id="nameWrap"><div class="plate" id="plate" aria-hidden="true"></div><div class="name sk" id="dn"></div></div>
       <button class="handle sk" id="unBtn" type="button" aria-label="Copy Discord username" title="Click to copy"><span id="un"></span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
       <div class="badges" id="badges" hidden></div>
       <div class="info sk" id="info"></div>
       <div class="row" id="rCustom" hidden><span class="ic" id="cIc"></span><div><div class="t">Status</div><div class="x" id="cTx"></div></div></div>
       <div class="pair">
-        <div class="row act" id="rAct"><span class="ic" id="aIc">💤</span><div><div class="t">Activity</div><div class="x" id="aNm">Walang activity ngayon</div><div class="s" id="aDt" hidden></div><div class="s" id="aSt" hidden></div><div class="s timer" id="aTm" hidden></div><div class="s" id="aMore" hidden></div></div></div>
-        <div class="row" id="rNote"><span class="ic">✎</span><div><div class="t">Note</div><div class="x" id="nTx">Walang note ngayon</div></div></div>
+        <div class="row act idle" id="rAct"><span class="ic" id="aIc">💤</span><div><div class="t">Activity</div><div class="x" id="aNm">Walang activity ngayon</div><div class="s" id="aDt" hidden></div><div class="s" id="aSt" hidden></div><div class="s timer" id="aTm" hidden></div><div class="s" id="aMore" hidden></div></div></div>
+        <div class="row idle" id="rNote"><span class="ic">✎</span><div><div class="t">Note</div><div class="x" id="nTx">Walang note ngayon</div></div></div>
       </div>
       <div class="soc" id="soc"></div>
       <div class="msg" id="msg"></div>
@@ -569,10 +634,10 @@ const PH_HERO = svgUri('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300
 const PH_COVER = svgUri('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 100"><rect width="220" height="100" fill="#1a1a1c"/><g fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M98 66V32l36-8v34"/><circle cx="88" cy="68" r="10"/><circle cx="124" cy="60" r="10"/></g></svg>');
 
 /* ---------- settings (saved sa localStorage) ---------- */
-const DEFAULTS = { theme: "dark", accent: "auto", bg: "blobs", paused: false, gif: true };
+const DEFAULTS = { theme: "dark", accent: "violet", look: 2, bg: "blobs", paused: false, gif: true };
 const PRESETS = [["auto", "Auto (cover)", null], ["mono", "Mono", null], ["violet", "Violet", [139, 92, 246]], ["blue", "Blue", [59, 130, 246]], ["green", "Green", [34, 197, 94]], ["pink", "Pink", [236, 72, 153]], ["orange", "Orange", [249, 115, 22]]];
 const S = Object.assign({}, DEFAULTS);
-try { Object.assign(S, JSON.parse(localStorage.getItem("leon-settings") || "{}")); } catch (_) {}
+try { const old = JSON.parse(localStorage.getItem("leon-settings") || "{}"); if (old.look !== 2 && old.accent === "auto") delete old.accent; Object.assign(S, old); S.look = 2; } catch (_) {}
 if (S.theme !== "light") S.theme = "dark";
 if (!["blobs", "plain"].includes(S.bg)) S.bg = "blobs";
 S.gif = S.gif !== false;
@@ -683,6 +748,7 @@ function applyMotion() {
   const cv = $("coverVid");
   if (cv.getAttribute("src")) { if (noMotion) cv.pause(); else cv.play().catch(() => {}); }
   applyGif();
+  const pv = document.querySelector("#plate video"); if (pv) { if (noMotion) pv.pause(); else pv.play().catch(() => {}); }
   if (noMotion) tiltReset();
 }
 
@@ -812,6 +878,7 @@ function enter(muted) {
   const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
   ls.style.setProperty("--cx", cx + "px"); ls.style.setProperty("--cy", cy + "px");
   document.body.classList.add("entered");
+  if (!noMotion) { document.body.classList.add("intro"); setTimeout(() => document.body.classList.remove("intro"), 2400); }
   const cards = document.querySelectorAll(".card");
   const done = () => { if (LD.over) return; LD.over = true; ls.classList.add("hidden"); };
   if (noMotion) done();
@@ -839,12 +906,12 @@ $("enterMutedBtn").addEventListener("click", () => enter(true));
 /* ---------- stars ---------- */
 (function stars() {
   const c = $("stars"), x = c.getContext("2d"); let w, h, S2 = [];
-  const size = () => { w = c.width = innerWidth; h = c.height = innerHeight; S2 = Array.from({ length: Math.round(w * h / 22000) }, () => ({ x: Math.random() * w, y: Math.random() * h, r: Math.random() * 1.4 + .3, a: Math.random(), v: Math.random() * .08 + .02, t: Math.random() * 6 })); };
+  const size = () => { w = c.width = innerWidth; h = c.height = innerHeight; S2 = Array.from({ length: Math.round(w * h / 60000) }, () => ({ x: Math.random() * w, y: Math.random() * h, r: Math.random() * 1.4 + .3, a: Math.random(), v: Math.random() * .04 + .01, t: Math.random() * 6 })); };
   size(); addEventListener("resize", size);
   (function loop() {
     x.clearRect(0, 0, w, h);
     for (const s of S2) {
-      if (!noMotion) { s.y -= s.v * (1 + level * 6); s.t += .02; }
+      if (!noMotion) { s.y -= s.v * (1 + level * 6); s.t += .01; }
       if (s.y < -2) { s.y = h + 2; s.x = Math.random() * w; }
       x.globalAlpha = clamp((noMotion ? .5 : .25 + .55 * Math.abs(Math.sin(s.t + s.a * 6))) + level * .3, 0, 1);
       x.fillStyle = starCol; x.beginPath(); x.arc(s.x, s.y, s.r, 0, 7); x.fill();
@@ -900,6 +967,19 @@ SOCIALS.forEach((s) => {
     }
   });
 }
+
+/* ---------- pantay na taas ng 3 card (desktop) ---------- */
+{
+  const mid = document.querySelector(".mid"), fit = () => $("stage").style.setProperty("--cardH", mid.offsetHeight + "px");
+  if ("ResizeObserver" in window) new ResizeObserver(fit).observe(mid); else addEventListener("resize", fit);
+  fit();
+}
+
+/* ---------- 3: ilaw sa border na sumusunod sa mouse ---------- */
+if (FINE) document.querySelectorAll(".card").forEach((c) => c.addEventListener("pointermove", (e) => {
+  const r = c.getBoundingClientRect();
+  c.style.setProperty("--mx", (e.clientX - r.left) + "px"); c.style.setProperty("--my", (e.clientY - r.top) + "px");
+}));
 
 /* ---------- copy username ---------- */
 $("unBtn").addEventListener("click", async () => {
@@ -1073,7 +1153,7 @@ function loadTrack(i, autoplay) {
   setCover(t.cover ? encodeURI(t.cover) : ($("av").getAttribute("src") ? $("av").src : ""));
   $("tNow").textContent = "0:00"; $("tEnd").textContent = "0:00"; $("fill").style.width = "0";
   capI = -2; $("capC").textContent = ""; $("capN").textContent = ""; $("cap").hidden = !(t.L && t.L.length);
-  setMarq("♪ " + t.title + " — " + t.artist + "  ✦  " + TAGLINE);
+  setMarq("♪ " + t.title + " — " + t.artist);
   markPlaylist();
   if (!noMotion) trackAnim();
   updateMedia();
@@ -1183,7 +1263,7 @@ function renderSpotify() {
   if (!sp) { lastSpKey = ""; setMarq(TAGLINE); $("npLabel").textContent = "NOW PLAYING"; $("pTitle").textContent = "Nothing playing"; $("pArtist").textContent = "Walang pinapakinggan sa Spotify"; setCover(""); $("fill").style.width = "0"; $("tNow").textContent = "0:00"; $("tEnd").textContent = "0:00"; setPlaying(false); return; }
   $("npLabel").textContent = "NOW PLAYING · SPOTIFY";
   setCover(sp.album_art_url || ""); $("pTitle").textContent = sp.song || ""; $("pArtist").textContent = (sp.artist || "").replace(/;/g, ",");
-  const key = (sp.song || "") + "|" + (sp.artist || ""); if (key !== lastSpKey) { lastSpKey = key; setMarq("♪ " + (sp.song || "") + " — " + (sp.artist || "").replace(/;/g, ",") + "  ✦  " + TAGLINE); if (!noMotion) trackAnim(); }
+  const key = (sp.song || "") + "|" + (sp.artist || ""); if (key !== lastSpKey) { lastSpKey = key; setMarq("♪ " + (sp.song || "") + " — " + (sp.artist || "").replace(/;/g, ",")); if (!noMotion) trackAnim(); }
   setPlaying(true);
   const t = () => { const { start, end } = sp.timestamps, n = Math.min(Date.now(), end); $("fill").style.width = Math.max(0, Math.min(100, (n - start) / (end - start) * 100)) + "%"; $("tNow").textContent = fmt((n - start) / 1000); $("tEnd").textContent = fmt((end - start) / 1000); };
   t(); spTimer = setInterval(t, 1000);
@@ -1295,6 +1375,20 @@ fetch("https://api.open-meteo.com/v1/forecast?latitude=" + WEATHER.lat + "&longi
 }
 
 /* ---------- Discord via Lanyard ---------- */
+let plateKey = "";
+function renderPlate(u) {
+  const raw = u.collectibles && u.collectibles.nameplate && u.collectibles.nameplate.asset;
+  const asset = raw && /^[\w\/-]+$/.test(raw) ? raw.replace(/\/?$/, "/") : "";
+  if (asset === plateKey) return; plateKey = asset;
+  const box = $("plate"), wrap = $("nameWrap"); box.textContent = ""; wrap.classList.remove("has-plate");
+  if (!asset) return;
+  const base = "https://cdn.discordapp.com/assets/collectibles/" + asset;
+  const ok = () => wrap.classList.add("has-plate");
+  const still = () => { box.textContent = ""; const im = el("img"); im.alt = ""; im.onload = ok; im.onerror = () => { im.remove(); wrap.classList.remove("has-plate"); }; im.src = base + "static.png"; box.appendChild(im); };
+  const v = document.createElement("video");
+  v.muted = true; v.setAttribute("muted", ""); v.loop = true; v.autoplay = true; v.playsInline = true; v.setAttribute("playsinline", "");
+  v.onloadeddata = () => { ok(); if (noMotion) v.pause(); }; v.onerror = still; v.src = base + "asset.webm"; box.appendChild(v);
+}
 const STATUS = { online: "Online", idle: "Idle", dnd: "Do Not Disturb", offline: "Offline" };
 const FLAGS = [[1, "🛠️", "Discord Staff"], [2, "🤝", "Partnered Server Owner"], [4, "🎉", "HypeSquad Events"], [8, "🐛", "Bug Hunter"], [64, "🦁", "HypeSquad Bravery"], [128, "🧠", "HypeSquad Brilliance"], [256, "⚖️", "HypeSquad Balance"], [512, "⭐", "Early Supporter"], [16384, "🐞", "Bug Hunter Gold"], [131072, "🤖", "Early Verified Bot Developer"], [262144, "🛡️", "Certified Moderator"], [4194304, "💻", "Active Developer"]];
 let data = null, lastInfo = "", lastBadgeKey = null, favSet = "";
@@ -1319,6 +1413,7 @@ const line = (id, v) => { const e = $(id); e.hidden = !v; if (e.textContent !== 
 function renderActivity(acts) {
   const list = acts.filter((a) => a.type !== 4 && a.type !== 6).sort((x, y) => (x.name === "Spotify") - (y.name === "Spotify"));
   const a = list[0], ic = $("aIc");
+  $("rAct").classList.toggle("idle", !a);
   if (!a) {
     actTimes = null;
     if (ic.dataset.k !== "idle") { ic.dataset.k = "idle"; ic.textContent = "💤"; }
@@ -1359,6 +1454,8 @@ function render() {
   const asset = u.avatar_decoration_data && u.avatar_decoration_data.asset, d = $("deco");
   d.hidden = !asset;
   if (asset) { const url = "https://cdn.discordapp.com/avatar-decoration-presets/" + asset + ".png?size=240&passthrough=true"; if (d.dataset.s !== url) { d.dataset.s = url; d.onerror = () => { d.onerror = null; d.src = url.replace("&passthrough=true", ""); }; d.src = url; } }
+
+  renderPlate(u);
 
   const flags = Number(u.public_flags) || 0, bd = $("badges");
   const g = u.primary_guild, tag = g && g.identity_enabled !== false && g.tag ? g : null;
@@ -1405,6 +1502,7 @@ function render() {
   const noteKey = keys.find((k) => k.toLowerCase() === "note") || keys[0];
   const note = String(kv[noteKey] || "").trim();
   const noteText = note || "Walang note ngayon";
+  $("rNote").classList.toggle("idle", !note);
   $("nTx").textContent = noteText; $("nTx").title = note; flash("rNote", noteText);
 
   renderActivity(acts);

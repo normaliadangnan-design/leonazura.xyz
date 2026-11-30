@@ -160,7 +160,6 @@ body.gif-on #bgm{display:block}
 @keyframes kb{to{transform:scale(1.12) translate(-2%,-2%)}}
 .top{position:relative;height:130px;background:linear-gradient(120deg,#bdbdbd,#3a3a3a,#8a8a8a,var(--card1) 85%);background-size:300% 300%;animation:bn 8s ease-in-out infinite}
 @keyframes bn{50%{background-position:100% 50%}}
-.greet{position:absolute;left:14px;top:12px;font-family:"Fredoka",sans-serif;font-weight:600;font-size:.8rem;letter-spacing:.06em;color:#fff;background:rgba(0,0,0,.42);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:5px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.18)}
 .body{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:10px;padding:0 24px 22px;margin-top:-76px;text-align:center}
 .av{position:relative;width:152px;height:152px;transition:transform .35s cubic-bezier(.2,1.4,.3,1);cursor:pointer}
 .av:hover{transform:scale(1.06) rotate(-2deg)}
@@ -201,18 +200,13 @@ body.gif-on #bgm{display:block}
 @keyframes fadein{from{opacity:0;transform:translateY(5px)}}
 
 /* Note + Activity magkatabi */
-.pair{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.pair.one{grid-template-columns:1fr}
-.pair .row{flex-direction:column;align-items:flex-start;gap:8px;padding:10px 11px;min-width:0}
-.pair .row>div:last-child{width:100%}
-.pair .row .x{font-size:.88rem;line-height:1.3}
+.pair{width:100%;display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
 .row.act .ic{width:38px;height:38px;border-radius:9px;background:var(--chip);display:grid;place-items:center;font-size:20px;overflow:hidden}
 .row.act .ic img{width:38px;height:38px;border-radius:9px;object-fit:cover}
 .row.act .x{font-weight:600;white-space:normal;overflow-wrap:break-word}
 .row .s{font-size:.78rem;color:var(--muted);overflow-wrap:break-word;line-height:1.3;margin-top:2px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .row .s[hidden]{display:none}
 .row .s.timer{font-variant-numeric:tabular-nums}
-@media(max-width:420px){.pair{grid-template-columns:1fr}}
 
 .soc{display:flex;gap:10px;margin-top:6px;flex-wrap:wrap;justify-content:center}
 .soc a{position:relative;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:var(--soc);background:radial-gradient(circle at 35% 30%,var(--btn1),var(--btn2));border:1px solid var(--line);box-shadow:0 6px 14px var(--shadow);transition:transform .2s,color .2s,box-shadow .2s}
@@ -383,7 +377,7 @@ body.entered .soc a{animation:sIn .6s cubic-bezier(.2,1.4,.3,1) backwards;animat
 html.lite *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 html.lite .blob{animation:none}
 #nTx{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
-#aMore{white-space:pre-line;overflow-wrap:anywhere}
+#aMore:not([hidden]){display:block;overflow:visible;-webkit-line-clamp:unset;white-space:pre-line;overflow-wrap:anywhere}
 .badge.tag{width:auto;display:inline-flex;align-items:center;gap:4px;padding:0 8px;font-size:.75rem;font-weight:600}
 .badge.tag img{width:14px;height:14px}
 /* GIF sa background ng profile card */
@@ -464,7 +458,7 @@ body.card-gif-on .mid .row{background:color-mix(in srgb,var(--row) 72%,transpare
 
   <section class="card mid" aria-label="Discord profile">
     <div class="cardbg" id="cardBg" aria-hidden="true"></div>
-    <div class="top"><div class="greet" id="greet"></div></div>
+    <div class="top"></div>
     <div class="body">
       <div class="av sk" id="avBox">
         <img class="a" id="av" alt="Discord avatar" decoding="async">
@@ -477,9 +471,9 @@ body.card-gif-on .mid .row{background:color-mix(in srgb,var(--row) 72%,transpare
       <div class="badges" id="badges" hidden></div>
       <div class="info sk" id="info"></div>
       <div class="row" id="rCustom" hidden><span class="ic" id="cIc"></span><div><div class="t">Status</div><div class="x" id="cTx"></div></div></div>
-      <div class="pair one" id="pair">
-        <div class="row" id="rNote" hidden><span class="ic">✎</span><div><div class="t">Note</div><div class="x" id="nTx"></div></div></div>
+      <div class="pair">
         <div class="row act" id="rAct"><span class="ic" id="aIc">💤</span><div><div class="t">Activity</div><div class="x" id="aNm">Walang activity ngayon</div><div class="s" id="aDt" hidden></div><div class="s" id="aSt" hidden></div><div class="s timer" id="aTm" hidden></div><div class="s" id="aMore" hidden></div></div></div>
+        <div class="row" id="rNote"><span class="ic">✎</span><div><div class="t">Note</div><div class="x" id="nTx">Walang note ngayon</div></div></div>
       </div>
       <div class="soc" id="soc"></div>
       <div class="msg" id="msg"></div>
@@ -841,13 +835,6 @@ $("enterMutedBtn").addEventListener("click", () => enter(true));
   h.onerror = () => { if (h.dataset.fb) return; h.dataset.fb = "1"; h.src = PH_HERO; };
   if (IMAGE_URL) h.src = encodeURI(IMAGE_URL);
 }
-
-/* ---------- greeting ---------- */
-function greet() {
-  const h = new Date().getHours();
-  $("greet").textContent = h < 5 ? "🌙 Gabi na" : h < 12 ? "☀️ Good morning" : h < 18 ? "🌤️ Good afternoon" : "🌆 Good evening";
-}
-greet(); setInterval(greet, 60000);
 
 /* ---------- stars ---------- */
 (function stars() {
@@ -1417,9 +1404,8 @@ function render() {
   const keys = Object.keys(kv).filter((k) => String(kv[k] || "").trim());
   const noteKey = keys.find((k) => k.toLowerCase() === "note") || keys[0];
   const note = String(kv[noteKey] || "").trim();
-  $("rNote").hidden = !note;
-  if (note) { $("nTx").textContent = note; $("nTx").title = note; flash("rNote", note); }
-  $("pair").classList.toggle("one", !note);
+  const noteText = note || "Walang note ngayon";
+  $("nTx").textContent = noteText; $("nTx").title = note; flash("rNote", noteText);
 
   renderActivity(acts);
 

@@ -377,7 +377,6 @@ body.entered .soc a{animation:sIn .6s cubic-bezier(.2,1.4,.3,1) backwards;animat
 html.lite *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 html.lite .blob{animation:none}
 #nTx{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
-#aMore:not([hidden]){display:block;overflow:visible;-webkit-line-clamp:unset;white-space:pre-line;overflow-wrap:anywhere}
 .badge.tag{width:auto;display:inline-flex;align-items:center;gap:4px;padding:0 8px;font-size:.75rem;font-weight:600}
 .badge.tag img{width:14px;height:14px}
 /* GIF sa background ng profile card */
@@ -496,6 +495,21 @@ body.entered .srv{opacity:1;visibility:visible}
   .srv-join{min-width:0;padding:11px 18px}
 }
 @media(prefers-reduced-motion:reduce){.row.act:not(.idle) .t::before{animation:none}}
+/* ===== iba pang activity (Spotify atbp.) ===== */
+.row.act{flex-wrap:wrap}
+.row.act:not(.idle)>.amore{flex:0 0 100%;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:6px;padding-top:10px;border-top:1px solid var(--line)}
+.amore[hidden],.row.act.idle .amore{display:none}
+.am{display:flex;align-items:center;gap:10px;min-width:0;padding:8px 10px;border-radius:12px;background:rgba(var(--acc-rgb),.09)}
+.am.spot{background:rgba(30,215,96,.1);box-shadow:inset 0 0 0 1px rgba(30,215,96,.3)}
+.am-art{width:42px;height:42px;flex:none;border-radius:8px;background:var(--chip);display:grid;place-items:center;overflow:hidden;font-size:20px}
+.am-art img{width:100%;height:100%;object-fit:cover}
+.am-in{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:1px;line-height:1.3}
+.am-in>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.am-k{font-size:.62rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.am.spot .am-k{color:#1ed760}
+html[data-theme="light"] .am.spot .am-k{color:#0f7a35}
+.am-t{font-size:.86rem;font-weight:600;color:var(--text)}
+.am-s{font-size:.76rem;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -584,7 +598,7 @@ body.entered .srv{opacity:1;visibility:visible}
       <div class="info sk" id="info"></div>
       <div class="row" id="rCustom" hidden><span class="ic" id="cIc"></span><div><div class="t">Status</div><div class="x" id="cTx"></div></div></div>
       <div class="pair">
-        <div class="row act idle" id="rAct"><div class="artw"><span class="ic" id="aIc">💤</span><img class="mini-ic" id="aSm" alt="" referrerpolicy="no-referrer" hidden></div><div><div class="t" id="aKind">Activity</div><div class="x" id="aNm">Walang activity ngayon</div><div class="s" id="aDt" hidden></div><div class="s" id="aSt" hidden></div><div class="s timer" id="aTm" hidden></div><div class="abar" id="aBar" hidden><i id="aFill"></i></div><div class="s" id="aMore" hidden></div></div></div>
+        <div class="row act idle" id="rAct"><div class="artw"><span class="ic" id="aIc">💤</span><img class="mini-ic" id="aSm" alt="" referrerpolicy="no-referrer" hidden></div><div><div class="t" id="aKind">Activity</div><div class="x" id="aNm">Walang activity ngayon</div><div class="s" id="aDt" hidden></div><div class="s" id="aSt" hidden></div><div class="s timer" id="aTm" hidden></div><div class="abar" id="aBar" hidden><i id="aFill"></i></div></div><div class="amore" id="aMore" hidden></div></div>
         <div class="row idle" id="rNote"><span class="ic">✎</span><div><div class="t">Note</div><div class="x" id="nTx">Walang note ngayon</div></div></div>
       </div>
       <div class="soc" id="soc"></div>
@@ -1483,6 +1497,31 @@ function assetUrl(a, img) {
   return "";
 }
 const line = (id, v) => { const e = $(id); e.hidden = !v; if (e.textContent !== v) { e.textContent = v; e.title = v; } };
+/* iba pang activity: tig-isang maliit na card, may picture */
+let moreKey = "";
+function renderMore(items) {
+  const box = $("aMore");
+  box.hidden = !items.length;
+  const rows = items.map((x) => {
+    const spot = x.name === "Spotify";
+    return {
+      spot, emo: spot ? "🎧" : ACT_EMO[x.type] || "🎮",
+      img: x.assets ? assetUrl(x, x.assets.large_image || x.assets.small_image) : "",
+      kind: spot ? "Listening to Spotify" : ACT_VERB[x.type] || "Playing",
+      title: (spot ? x.details : x.name) || x.name || "",
+      sub: spot ? String(x.state || "").replace(/;/g, ",") : [x.details, x.state].filter(Boolean).join(" · ")
+    };
+  });
+  const key = JSON.stringify(rows);
+  if (key === moreKey) return;
+  moreKey = key; box.textContent = "";
+  rows.forEach((r) => {
+    const item = el("div", r.spot ? "am spot" : "am"), art = el("div", "am-art", r.img ? "" : r.emo), tx = el("div", "am-in");
+    if (r.img) { const im = el("img"); im.alt = ""; im.referrerPolicy = "no-referrer"; im.onerror = () => { art.textContent = r.emo; }; im.src = r.img; art.appendChild(im); }
+    [["am-k", r.kind], ["am-t", r.title], ["am-s", r.sub]].forEach(([c, v]) => { if (v) { const d = el("div", c, v); d.title = v; tx.appendChild(d); } });
+    item.append(art, tx); box.appendChild(item);
+  });
+}
 function renderActivity(acts) {
   const list = acts.filter((a) => a.type !== 4 && a.type !== 6).sort((x, y) => (x.name === "Spotify") - (y.name === "Spotify"));
   const a = list[0], ic = $("aIc");
@@ -1496,7 +1535,7 @@ function renderActivity(acts) {
   if (!a) {
     actTimes = null; $("aBar").hidden = true;
     if (ic.dataset.k !== "idle") { ic.dataset.k = "idle"; ic.textContent = "💤"; }
-    setText("aNm", "Walang activity ngayon"); line("aDt", ""); line("aSt", ""); line("aMore", "");
+    setText("aNm", "Walang activity ngayon"); line("aDt", ""); line("aSt", ""); renderMore([]);
     flash("rAct", "idle"); return;
   }
   const emo = ACT_EMO[a.type] || "🎮";
@@ -1509,7 +1548,7 @@ function renderActivity(acts) {
   }
   setText("aNm", a.name || "");
   line("aDt", a.details || ""); line("aSt", a.state || "");
-  line("aMore", list.slice(1).map((x) => "+ " + (ACT_VERB[x.type] || "Playing") + " " + [x.name, x.details, x.state].filter(Boolean).join(" · ")).join("\n"));
+  renderMore(list.slice(1));
   const ts = a.timestamps;
   actTimes = ts && (ts.start || ts.end) ? { start: ts.start || 0, end: ts.end || 0 } : null;
   flash("rAct", (a.name || "") + "|" + (a.details || "") + "|" + (a.state || ""));

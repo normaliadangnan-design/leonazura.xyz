@@ -556,6 +556,12 @@ html[data-theme="light"] .am.spot .am-k{color:#0f7a35}
   .right .wave{margin-top:8px}
   .right .vol{margin-top:4px}
 }
+/* ===== mas malaking text sa loading screen ===== */
+.ld-title{font-size:clamp(2.8rem,10.5vw,6.4rem);white-space:nowrap;text-shadow:0 0 14px rgba(255,255,255,.55),0 0 38px rgba(var(--acc-rgb),.75),0 6px 20px #000}
+.loading-text{box-sizing:border-box;width:min(960px,100%);font-size:clamp(1.2rem,3vw,1.75rem);font-weight:600;line-height:1.45;color:#fff;letter-spacing:.03em;text-wrap:balance;text-shadow:0 2px 4px #000,0 0 14px #000,0 0 22px rgba(var(--acc-rgb),.55)}
+@media(max-height:600px){.ld-title{font-size:min(3.6rem,10.5vw)}.loading-text{font-size:1.15rem}}
+/* isang linya ang text sa computer at tablet */
+@media(min-width:700px){.loading-text{width:100%;font-size:min(1.4rem,2.3vw);white-space:nowrap}}
 </style>
 </head>
 <body>

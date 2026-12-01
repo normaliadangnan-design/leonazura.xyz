@@ -562,6 +562,13 @@ html[data-theme="light"] .am.spot .am-k{color:#0f7a35}
 @media(max-height:600px){.ld-title{font-size:min(3.6rem,10.5vw)}.loading-text{font-size:1.15rem}}
 /* isang linya ang text sa computer at tablet */
 @media(min-width:700px){.loading-text{width:100%;font-size:min(1.4rem,2.3vw);white-space:nowrap}}
+/* ===== GIF sa itaas lang ng profile card (parang banner) ===== */
+.cardbg{bottom:auto;height:var(--banner-h,230px);border-radius:0;-webkit-mask-image:linear-gradient(180deg,#000 68%,transparent);mask-image:linear-gradient(180deg,#000 68%,transparent)}
+.cardbg::after{background:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.3))}
+html[data-theme="light"] .cardbg::after{background:linear-gradient(180deg,transparent 45%,rgba(255,255,255,.55))}
+/* taas ng GIF: palitan ang numero kung gustong mas mataas o mas mababa */
+@media(min-width:1021px){.mid{--banner-h:205px}}
+@media(max-width:1020px){.mid{--banner-h:250px}}
 </style>
 </head>
 <body>

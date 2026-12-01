@@ -510,6 +510,12 @@ body.entered .srv{opacity:1;visibility:visible}
 html[data-theme="light"] .am.spot .am-k{color:#0f7a35}
 .am-t{font-size:.86rem;font-weight:600;color:var(--text)}
 .am-s{font-size:.76rem;color:var(--muted)}
+/* ===== kasya sa screen, walang scroll (computer) ===== */
+@media(min-width:1021px){
+  body{display:flow-root}
+  .srv{zoom:var(--fit,1)}
+  .srv+.stage{zoom:var(--fit,1);min-height:calc((100vh - var(--used,110px)) / var(--fit,1));padding-top:14px;padding-bottom:36px}
+}
 </style>
 </head>
 <body>
@@ -1677,6 +1683,27 @@ function wsConnect() {
 wsConnect();
 addEventListener("online", () => { wsTry = 0; wsConnect(); });
 document.addEventListener("visibilitychange", () => { if (!document.hidden && (!sock || sock.readyState > 1)) { wsTry = 0; wsConnect(); } });
+
+/* ---------- awtomatikong pagkasya sa taas ng screen (computer lang) ---------- */
+{
+  const root = document.documentElement.style, srv = $("srv"), mid = document.querySelector(".mid");
+  const desk = matchMedia("(min-width:1021px)");
+  let raf = 0;
+  const fitScreen = () => {
+    raf = 0;
+    if (!desk.matches) { root.removeProperty("--fit"); root.removeProperty("--used"); return; }
+    /* offsetHeight = sukat bago i-zoom */
+    const top = srv.offsetHeight + parseFloat(getComputedStyle(srv).marginTop);
+    const need = top + mid.offsetHeight + 14 + 36; /* + pagitan sa taas at sa marquee */
+    const z = Math.min(1, Math.floor(innerHeight / need * 1000) / 1000);
+    root.setProperty("--fit", z);
+    root.setProperty("--used", Math.ceil(top * z) + "px");
+  };
+  const queue = () => { if (!raf) raf = requestAnimationFrame(fitScreen); };
+  addEventListener("resize", queue);
+  if (window.ResizeObserver) { const ro = new ResizeObserver(queue); ro.observe(mid); ro.observe(srv); }
+  queue();
+}
 </script>
 </body>
 </html>

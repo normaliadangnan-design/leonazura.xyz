@@ -1729,7 +1729,7 @@ function renderNote() {
     } else ic.textContent = (emo && emo.name) || "✎";
   }
 
-  const shown = text || (emo ? emo.name || "" : "Walang note ngayon");
+  const shown = text || (emo ? emo.name || "" : "There are no notes today");
   $("rNote").classList.toggle("idle", !has);
   $("nTx").textContent = shown;
   $("nTx").title = text;

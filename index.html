@@ -1389,7 +1389,7 @@ function renderSpotify() {
   setCover(sp.album_art_url || ""); $("pTitle").textContent = sp.song || ""; $("pArtist").textContent = (sp.artist || "").replace(/;/g, ",");
   const key = (sp.song || "") + "|" + (sp.artist || ""); if (key !== lastSpKey) { lastSpKey = key; setMarq("♪ " + (sp.song || "") + " — " + (sp.artist || "").replace(/;/g, ",")); if (!noMotion) trackAnim(); }
   setPlaying(true);
-  const t = () => { const { start, end } = sp.timestamps, n = Math.min(Date.now(), end); $("fill").style.width = Math.max(0, Math.min(100, (n - start) / (end - start) * 100)) + "%"; $("tNow").textContent = fmt((n - start) / 1000); $("tEnd").textContent = fmt((end - start) / 1000); };
+  const t = () => { const { start, end } = (sp && sp.timestamps) || {}; if (!(end > start)) return; const n = Math.min(Date.now(), end); $("fill").style.width = Math.max(0, Math.min(100, (n - start) / (end - start) * 100)) + "%"; $("tNow").textContent = fmt((n - start) / 1000); $("tEnd").textContent = fmt((end - start) / 1000); };
   t(); spTimer = setInterval(t, 1000);
 }
 
@@ -1631,81 +1631,126 @@ function renderActivity(acts) {
   flash("rAct", (a.name || "") + "|" + (a.details || "") + "|" + (a.state || ""));
 }
 
-function render() {
-  if (!data) return;
-  markReady("profile");
-  const u = data.discord_user || {};
+/* ---------- render ng Lanyard data ---------- */
+/* kapag may pumalyang isang bahagi, tuloy pa rin ang iba */
+function safe(name, fn) {
+  try { fn(); } catch (e) { console.warn("Lanyard " + name + ":", e); }
+}
+function emojiUrl(e) {
+  return "https://cdn.discordapp.com/emojis/" + e.id + "." + (e.animated ? "gif" : "png") + "?size=64";
+}
+
+function renderProfile(u) {
   setText("dn", u.global_name || u.display_name || u.username || "Unknown");
   $("dn").classList.remove("sk"); $("avBox").classList.remove("sk"); $("unBtn").classList.remove("sk");
   setText("un", u.username || "");
   $("unBtn").hidden = !u.username;
-  const au = avatarUrl(u, 256), avEl = $("av");
-  avEl.onerror = () => { avEl.onerror = null; avEl.src = "https://cdn.discordapp.com/embed/avatars/0.png"; };
-  avEl.src = au;
-  if (favSet !== au) { favSet = au; $("fav").href = avatarUrl(u, 64); }
-  if (!IMAGE_URL) $("hero").src = avatarUrl(u, 512);
-  if (!spotifyMode && TRACKS[idx] && !TRACKS[idx].cover && !coverUrl) setCover(au);
 
+  if (!u.id) return;
+  const au = avatarUrl(u, 256), avEl = $("av");
+  /* palitan lang kapag nagbago, para hindi umuulit ang GIF avatar */
+  if (avEl.dataset.s !== au) {
+    avEl.dataset.s = au;
+    avEl.onerror = () => { avEl.onerror = null; avEl.src = "https://cdn.discordapp.com/embed/avatars/0.png"; };
+    avEl.src = au;
+  }
+  if (favSet !== au) { favSet = au; $("fav").href = avatarUrl(u, 64); }
+  if (!IMAGE_URL && $("hero").dataset.s !== au) { $("hero").dataset.s = au; $("hero").src = avatarUrl(u, 512); }
+  if (!spotifyMode && TRACKS[idx] && !TRACKS[idx].cover && !coverUrl) setCover(au);
+}
+
+function renderDeco(u) {
   const asset = u.avatar_decoration_data && u.avatar_decoration_data.asset, d = $("deco");
   d.hidden = !asset;
-  if (asset) { const url = "https://cdn.discordapp.com/avatar-decoration-presets/" + asset + ".png?size=240&passthrough=true"; if (d.dataset.s !== url) { d.dataset.s = url; d.onerror = () => { d.onerror = null; d.src = url.replace("&passthrough=true", ""); }; d.src = url; } }
+  if (!asset) { delete d.dataset.s; d.removeAttribute("src"); return; }
+  const url = "https://cdn.discordapp.com/avatar-decoration-presets/" + asset + ".png?size=240&passthrough=true";
+  if (d.dataset.s === url) return;
+  d.dataset.s = url;
+  d.onerror = () => { d.onerror = null; d.src = url.replace("&passthrough=true", ""); };
+  d.src = url;
+}
 
-  renderPlate(u);
-
+function renderBadges(u) {
   const flags = Number(u.public_flags) || 0, bd = $("badges");
   const g = u.primary_guild, tag = g && g.identity_enabled !== false && g.tag ? g : null;
-  const badgeKey = flags + "|" + (tag ? tag.tag + tag.identity_guild_id + tag.badge : "");
-  if (badgeKey !== lastBadgeKey) {
-    lastBadgeKey = badgeKey; bd.textContent = ""; let c = 0;
-    FLAGS.forEach(([m, ic, nm]) => {
-      if (flags & m) {
-        const s = el("span", "badge", ic); s.title = nm; s.setAttribute("role", "img"); s.setAttribute("aria-label", nm);
-        s.style.animationDelay = (c++ * 70) + "ms"; bd.appendChild(s);
-      }
-    });
-    if (tag) {
-      const s = el("span", "badge tag"); s.title = "Server tag";
-      if (tag.badge && tag.identity_guild_id) { const im = el("img"); im.alt = ""; im.onerror = () => im.remove(); im.src = "https://cdn.discordapp.com/clan-badges/" + tag.identity_guild_id + "/" + tag.badge + ".png?size=32"; s.appendChild(im); }
-      s.appendChild(document.createTextNode(tag.tag)); bd.appendChild(s); c++;
+  const key = flags + "|" + (tag ? tag.tag + tag.identity_guild_id + tag.badge : "");
+  if (key === lastBadgeKey) return;
+  lastBadgeKey = key; bd.textContent = "";
+  let c = 0;
+  FLAGS.forEach(([m, ic, nm]) => {
+    if (!(flags & m)) return;
+    const s = el("span", "badge", ic); s.title = nm; s.setAttribute("role", "img"); s.setAttribute("aria-label", nm);
+    s.style.animationDelay = (c++ * 70) + "ms"; bd.appendChild(s);
+  });
+  if (tag) {
+    const s = el("span", "badge tag"); s.title = "Server tag";
+    if (tag.badge && tag.identity_guild_id) {
+      const im = el("img"); im.alt = ""; im.onerror = () => im.remove();
+      im.src = "https://cdn.discordapp.com/clan-badges/" + tag.identity_guild_id + "/" + tag.badge + ".png?size=32";
+      s.appendChild(im);
     }
-    bd.hidden = c === 0;
+    s.appendChild(document.createTextNode(tag.tag)); bd.appendChild(s); c++;
   }
+  bd.hidden = c === 0;
+}
 
-  const st = data.discord_status || "offline"; $("dot").className = "dot " + st;
+function renderStatus(u) {
+  const st = STATUS[data.discord_status] ? data.discord_status : "offline";
+  $("dot").className = "dot " + st;
   const devs = [["active_on_discord_desktop", "Desktop"], ["active_on_discord_web", "Web"], ["active_on_discord_mobile", "Mobile"], ["active_on_discord_embedded", "Console"], ["active_on_discord_vr", "VR"]].filter(([k]) => data[k]);
-  const yr = since(u);
-  const info = [STATUS[st] || st].concat(devs.map((x) => x[1]), yr ? ["Since " + yr] : []).join(" · ");
+  const yr = u.id ? since(u) : "";
+  const info = [STATUS[st]].concat(devs.map((x) => x[1]), yr ? ["Since " + yr] : []).join(" · ");
   $("info").classList.remove("sk");
   if (info !== lastInfo) { lastInfo = info; $("info").textContent = info; if (!noMotion) replay($("info"), "fadein"); }
-
-  const acts = data.activities || [];
-  const c = acts.find((a) => a.type === 4), has = c && (c.state || c.emoji);
-  /* bubble kapag maikli at walang sariling Discord emoji; kung hindi, row. Isa lang sa dalawa. */
-  const short = !!(c && c.state && c.state.length <= 18 && !(c.emoji && c.emoji.id));
-  $("rCustom").hidden = !has || short;
-  if (has) {
-    const ic = $("cIc"); ic.textContent = "";
-    if (c.emoji && c.emoji.id) { const im = el("img"); im.alt = c.emoji.name || ""; im.decoding = "async"; im.src = "https://cdn.discordapp.com/emojis/" + c.emoji.id + "." + (c.emoji.animated ? "gif" : "png") + "?size=64"; ic.appendChild(im); }
-    else ic.textContent = (c.emoji && c.emoji.name) || "💬";
-    $("cTx").textContent = c.state || ""; flash("rCustom", (c.state || "") + (c.emoji ? c.emoji.name : ""));
-  }
-  const b = $("bub"); b.hidden = !short; if (short) b.textContent = (c.emoji && c.emoji.name ? c.emoji.name + " " : "") + c.state;
-
-  /* kung ano ang naka-save sa Lanyard kv: "note" ang uuna, kung wala, ang unang may laman */
-  const kv = data.kv || {};
-  const keys = Object.keys(kv).filter((k) => String(kv[k] || "").trim());
-  const noteKey = keys.find((k) => k.toLowerCase() === "note") || keys[0];
-  const note = String(kv[noteKey] || "").trim();
-  const noteText = note || "Walang note ngayon";
-  $("rNote").classList.toggle("idle", !note);
-  $("nTx").textContent = noteText; $("nTx").title = note; flash("rNote", noteText);
-
-  renderActivity(acts);
-
-  $("msg").className = "msg"; $("msg").textContent = "";
-
-  sp = data.listening_to_spotify ? data.spotify : null; renderSpotify();
 }
+
+/* Note box: KV "note" ang uuna, kung wala, Discord custom status */
+function renderNote() {
+  const c = (data.activities || []).find((a) => a && a.type === 4);
+  const kv = data.kv || {};
+  const kvKey = Object.keys(kv).find((k) => k.toLowerCase() === "note");
+  const kvNote = String((kvKey && kv[kvKey]) || "").trim();
+  const emo = !kvNote && c && c.emoji ? c.emoji : null;
+  const text = kvNote || String((c && c.state) || "").trim();
+  const has = !!(text || emo);
+
+  /* sa Note box lang ipinapakita para hindi doble */
+  $("rCustom").hidden = true;
+  $("bub").hidden = true;
+
+  const ic = $("rNote").querySelector(".ic");
+  const emoKey = emo ? String(emo.id || emo.name) + (emo.animated ? "a" : "") : "none";
+  if (ic.dataset.k !== emoKey) {
+    ic.dataset.k = emoKey; ic.textContent = "";
+    if (emo && emo.id) {
+      const im = el("img"); im.alt = emo.name || "";
+      im.onerror = () => { ic.textContent = "✎"; };
+      im.src = emojiUrl(emo); ic.appendChild(im);
+    } else ic.textContent = (emo && emo.name) || "✎";
+  }
+
+  const shown = text || (emo ? emo.name || "" : "Walang note ngayon");
+  $("rNote").classList.toggle("idle", !has);
+  $("nTx").textContent = shown;
+  $("nTx").title = text;
+  flash("rNote", shown + "|" + emoKey);
+}
+
+function render() {
+  if (!data) return;
+  markReady("profile");
+  const u = data.discord_user || {};
+  safe("profile", () => renderProfile(u));
+  safe("decoration", () => renderDeco(u));
+  safe("nameplate", () => renderPlate(u));
+  safe("badges", () => renderBadges(u));
+  safe("status", () => renderStatus(u));
+  safe("note", renderNote);
+  safe("activity", () => renderActivity((data.activities || []).filter(Boolean)));
+  safe("spotify", () => { sp = data.listening_to_spotify ? data.spotify : null; renderSpotify(); });
+  $("msg").className = "msg"; $("msg").textContent = "";
+}
+
 const fail = (t) => {
   markReady("profile");
   if (data) return;
@@ -1713,47 +1758,79 @@ const fail = (t) => {
   $("avBox").classList.remove("sk"); $("unBtn").classList.remove("sk"); $("unBtn").hidden = true; $("info").classList.remove("sk"); $("info").textContent = "";
   $("msg").className = "msg err"; $("msg").textContent = t;
 };
-async function loadREST(n) {
+
+/* ---------- pagkuha ng data: WebSocket muna, REST kapag walang WebSocket ---------- */
+let wsLive = false, wsTry = 0, wsTimer = 0, sock = null, restBusy = false;
+
+function applyData(d) {
+  if (!d || !d.discord_user) return;
+  data = d;
+  render();
+}
+
+async function loadREST() {
+  if (restBusy || wsLive) return;
+  restBusy = true;
+  const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 8000);
   try {
-    const j = await (await fetch("https://api.lanyard.rest/v1/users/" + DISCORD_ID, { cache: "no-store" })).json();
-    if (!j.success) return fail("User not found. Sumali sa discord.gg/lanyard.");
-    if (!data) { data = j.data; render(); }   /* huwag patungan ang mas bagong data galing WebSocket */
-  } catch (_) {
-    if (data) return;
-    if (n < 3) setTimeout(() => loadREST(n + 1), 1500 * Math.pow(2, n));
-    else fail("Network error. Subukan ulit mamaya.");
+    const r = await fetch("https://api.lanyard.rest/v1/users/" + DISCORD_ID, { cache: "no-store", signal: ctl.signal });
+    const j = await r.json();
+    if (wsLive) return; /* mas bago na ang galing WebSocket */
+    if (j.success) applyData(j.data);
+    else if (j.error && j.error.code === "user_not_monitored") fail("User not found. Sumali sa discord.gg/lanyard.");
+    else fail("Hindi makuha ang Discord data. Susubukan ulit.");
+  } catch (e) {
+    console.warn("Lanyard REST:", e.message);
+    fail("Network error. Susubukan ulit.");
+  } finally {
+    clearTimeout(to);
+    restBusy = false;
   }
 }
-loadREST(0);
 
-/* Lanyard WebSocket na may exponential backoff + reconnect kapag bumalik ang net/tab */
-let wsTry = 0, wsTimer = 0, sock = null;
 function wsSchedule() {
   clearTimeout(wsTimer);
   const d = Math.min(30000, 1000 * Math.pow(2, wsTry)) + Math.random() * 500;
   wsTry = Math.min(wsTry + 1, 6);
   wsTimer = setTimeout(wsConnect, d);
 }
+
 function wsConnect() {
   clearTimeout(wsTimer);
   if (sock && sock.readyState < 2) return;
-  let hb, s;
+  let hb = 0, s;
   try { s = new WebSocket("wss://api.lanyard.rest/socket"); } catch (_) { return wsSchedule(); }
   sock = s;
   s.onmessage = (e) => {
     let m; try { m = JSON.parse(e.data); } catch (_) { return; }
     if (m.op === 1) {
-      wsTry = 0;
       s.send(JSON.stringify({ op: 2, d: { subscribe_to_id: DISCORD_ID } }));
-      hb = setInterval(() => { if (s.readyState === 1) s.send(JSON.stringify({ op: 3 })); }, m.d.heartbeat_interval);
-    } else if (m.op === 0) { data = m.d; render(); }
+      clearInterval(hb);
+      hb = setInterval(() => { if (s.readyState === 1) s.send(JSON.stringify({ op: 3 })); }, (m.d && m.d.heartbeat_interval) || 30000);
+    } else if (m.op === 0 && m.d && m.d.discord_user) {
+      wsTry = 0; wsLive = true;
+      applyData(m.d);
+    }
   };
-  s.onclose = () => { clearInterval(hb); if (sock === s) wsSchedule(); };
+  s.onclose = () => {
+    clearInterval(hb);
+    if (sock !== s) return;
+    wsLive = false;
+    wsSchedule();
+  };
   s.onerror = () => { try { s.close(); } catch (_) {} };
 }
+
+function reconnect() {
+  wsTry = 0;
+  if (!sock || sock.readyState > 1) wsConnect();
+}
+
+loadREST();
 wsConnect();
-addEventListener("online", () => { wsTry = 0; wsConnect(); });
-document.addEventListener("visibilitychange", () => { if (!document.hidden && (!sock || sock.readyState > 1)) { wsTry = 0; wsConnect(); } });
+setInterval(() => { if (!document.hidden) loadREST(); }, 15000); /* gagana lang kapag walang WebSocket */
+addEventListener("online", reconnect);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { reconnect(); loadREST(); } });
 
 /* ---------- awtomatikong pagkasya sa taas ng screen (computer lang) ---------- */
 {

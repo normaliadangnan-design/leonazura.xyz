@@ -570,6 +570,16 @@ html[data-theme="light"] .cardbg::after{background:linear-gradient(180deg,transp
 /* taas ng GIF: palitan ang numero kung gustong mas mataas o mas mababa */
 @media(min-width:1021px){.mid{--banner-h:205px}}
 @media(max-width:1020px){.mid{--banner-h:250px}}
+/* walang marquee sa baba */
+.marq{display:none!important}
+/* oras ng Spotify sa Activity */
+.am-p{display:flex;align-items:center;gap:7px;margin-top:3px;font-size:.68rem;font-variant-numeric:tabular-nums;color:var(--muted)}
+.am-p i{flex:1;height:3px;border-radius:3px;background:var(--track);overflow:hidden;position:relative}
+.am-p b{position:absolute;left:0;top:0;bottom:0;width:0;background:#1ed760;border-radius:3px}
+.am-p span{flex:none}
+/* picture na @ sa username */
+#un{display:inline-flex;align-items:center;gap:.12em}
+#un:not(:empty)::before{content:"";width:1.05em;height:1.05em;flex:none;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8'/%3E%3C/svg%3E") center/contain no-repeat}
 </style>
 </head>
 <body>
@@ -1560,19 +1570,35 @@ function renderMore(items) {
       img: x.assets ? assetUrl(x, x.assets.large_image || x.assets.small_image) : "",
       kind: spot ? "Listening to Spotify" : ACT_VERB[x.type] || "Playing",
       title: (spot ? x.details : x.name) || x.name || "",
+      ts: spot && x.timestamps && x.timestamps.start && x.timestamps.end > x.timestamps.start ? [x.timestamps.start, x.timestamps.end] : null,
       sub: spot ? String(x.state || "").replace(/;/g, ",") : [x.details, x.state].filter(Boolean).join(" · ")
     };
   });
   const key = JSON.stringify(rows);
   if (key === moreKey) return;
   moreKey = key; box.textContent = "";
+  setTimeout(tickMore, 0);
   rows.forEach((r) => {
     const item = el("div", r.spot ? "am spot" : "am"), art = el("div", "am-art", r.img ? "" : r.emo), tx = el("div", "am-in");
     if (r.img) { const im = el("img"); im.alt = ""; im.referrerPolicy = "no-referrer"; im.onerror = () => { art.textContent = r.emo; }; im.src = r.img; art.appendChild(im); }
     [["am-k", r.kind], ["am-t", r.title], ["am-s", r.sub]].forEach(([c, v]) => { if (v) { const d = el("div", c, v); d.title = v; tx.appendChild(d); } });
+    if (r.ts) {
+      const p = el("div", "am-p"), a = el("span", "", "0:00"), bar = el("i"), f = el("b"), z = el("span", "", "0:00");
+      bar.appendChild(f); p.append(a, bar, z); tx.appendChild(p);
+      item.dataset.s = r.ts[0]; item.dataset.e = r.ts[1]; item._p = [a, f, z];
+    }
     item.append(art, tx); box.appendChild(item);
   });
 }
+function tickMore() {
+  document.querySelectorAll("#aMore .am[data-s]").forEach((it) => {
+    const st = +it.dataset.s, en = +it.dataset.e, n = Math.max(st, Math.min(Date.now(), en)), p = it._p;
+    if (!p) return;
+    p[0].textContent = fmt((n - st) / 1000); p[2].textContent = fmt((en - st) / 1000);
+    p[1].style.width = (n - st) / (en - st) * 100 + "%";
+  });
+}
+setInterval(tickMore, 1000);
 function renderActivity(acts) {
   const list = acts.filter((a) => a.type !== 4 && a.type !== 6).sort((x, y) => (x.name === "Spotify") - (y.name === "Spotify"));
   const a = list[0], ic = $("aIc");
@@ -1611,7 +1637,7 @@ function render() {
   const u = data.discord_user || {};
   setText("dn", u.global_name || u.display_name || u.username || "Unknown");
   $("dn").classList.remove("sk"); $("avBox").classList.remove("sk"); $("unBtn").classList.remove("sk");
-  setText("un", u.username ? "@" + u.username : "");
+  setText("un", u.username || "");
   $("unBtn").hidden = !u.username;
   const au = avatarUrl(u, 256), avEl = $("av");
   avEl.onerror = () => { avEl.onerror = null; avEl.src = "https://cdn.discordapp.com/embed/avatars/0.png"; };

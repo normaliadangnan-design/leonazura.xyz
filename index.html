@@ -30,7 +30,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <noscript><style>#loading-screen{display:none!important}</style></noscript>
 <!-- ilapat agad ang saved theme / pause para walang flash -->
-<script>try{var __s=JSON.parse(localStorage.getItem("leon-settings")||"{}");if(__s.theme==="light")document.documentElement.setAttribute("data-theme","light");if(__s.paused)document.documentElement.classList.add("paused");}catch(e){}</script>
+<script>try{var __s=JSON.parse(localStorage.getItem("leon-settings")||"{}");if(__s.theme==="light")document.documentElement.setAttribute("data-theme","light");}catch(e){}</script>
 <style>
 @property --a1{syntax:"<color>";inherits:true;initial-value:rgba(120,140,255,.55)}
 @property --a2{syntax:"<color>";inherits:true;initial-value:rgba(190,120,255,.45)}
@@ -438,6 +438,7 @@ input[type=range]{background:linear-gradient(90deg,rgb(var(--acc-rgb)) var(--p,7
 .soc a[aria-label="TikTok"]:is(:hover,:focus-visible){background:#010101;box-shadow:-5px 6px 16px rgba(37,244,238,.6),5px 6px 16px rgba(254,44,85,.6)}
 .soc a[aria-label="Instagram"]:is(:hover,:focus-visible){background:linear-gradient(45deg,#f09433,#dc2743 50%,#8a3ab9);box-shadow:0 8px 22px rgba(220,39,67,.55)}
 .soc a[aria-label="Facebook"]:is(:hover,:focus-visible){background:#1877f2;box-shadow:0 8px 22px rgba(24,119,242,.6)}
+.soc a[aria-label="Spotify"]:is(:hover,:focus-visible){background:#1ed760;color:#06140b;box-shadow:0 8px 22px rgba(30,215,96,.55)}
 .soc a[aria-label="Roblox"]:is(:hover,:focus-visible){background:#e2231a;box-shadow:0 8px 22px rgba(226,35,26,.6)}
 /* 9: sunod-sunod na paglitaw */
 body.intro .mid .body>:not(.soc):not([hidden]){animation:fadein .6s ease backwards}
@@ -609,7 +610,7 @@ html[data-theme="light"] .cardbg::after{background:linear-gradient(180deg,transp
 <div id="bg"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
 <canvas id="stars"></canvas>
 
-<!-- Settings: theme / accent / background / pause animations -->
+<!-- Settings: theme / accent -->
 <div class="dock" id="dock">
   <button class="dockbtn" id="setBtn" type="button" aria-label="Settings" aria-expanded="false" aria-controls="panel">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
@@ -618,12 +619,6 @@ html[data-theme="light"] .cardbg::after{background:linear-gradient(180deg,transp
     <div class="prow"><span>Theme</span>
       <div class="seg" data-key="theme"><button type="button" data-v="dark" aria-pressed="true">Dark</button><button type="button" data-v="light" aria-pressed="false">Light</button></div></div>
     <div class="prow"><span>Accent</span><div class="sw" id="sw"></div></div>
-    <div class="prow"><span>Background</span>
-      <div class="seg" data-key="bg"><button type="button" data-v="blobs" aria-pressed="true">Blobs</button><button type="button" data-v="plain" aria-pressed="false">Plain</button></div></div>
-    <div class="prow"><span>Animations</span>
-      <div class="seg" data-key="anim"><button type="button" data-v="on" aria-pressed="true">On</button><button type="button" data-v="off" aria-pressed="false">Paused</button></div></div>
-    <div class="prow" id="gifRow" hidden><span>GIF</span>
-      <div class="seg" data-key="gif"><button type="button" data-v="on" aria-pressed="true">On</button><button type="button" data-v="off" aria-pressed="false">Off</button></div></div>
   </div>
 </div>
 
@@ -657,7 +652,7 @@ html[data-theme="light"] .cardbg::after{background:linear-gradient(180deg,transp
       <div class="info sk" id="info"></div>
       <div class="row" id="rCustom" hidden><span class="ic" id="cIc"></span><div><div class="t">Status</div><div class="x" id="cTx"></div></div></div>
       <div class="pair">
-        <div class="row act idle" id="rAct"><div class="artw"><span class="ic" id="aIc">🫟</span><img class="mini-ic" id="aSm" alt="" referrerpolicy="no-referrer" hidden></div><div><div class="t" id="aKind">Activity</div><div class="x" id="aNm">No Activity</div><div class="s" id="aDt" hidden></div><div class="s" id="aSt" hidden></div><div class="s timer" id="aTm" hidden></div><div class="abar" id="aBar" hidden><i id="aFill"></i></div></div><div class="amore" id="aMore" hidden></div></div>
+        <div class="row act idle" id="rAct"><div class="artw"><span class="ic" id="aIc">🌑</span><img class="mini-ic" id="aSm" alt="" referrerpolicy="no-referrer" hidden></div><div><div class="t" id="aKind">Activity</div><div class="x" id="aNm">No Activity</div><div class="s" id="aDt" hidden></div><div class="s" id="aSt" hidden></div><div class="s timer" id="aTm" hidden></div><div class="abar" id="aBar" hidden><i id="aFill"></i></div></div><div class="amore" id="aMore" hidden></div></div>
         <div class="row idle" id="rNote"><span class="ic">✎</span><div><div class="t">Note</div><div class="x" id="nTx">Nothing</div></div></div>
       </div>
       <div class="soc" id="soc"></div>
@@ -710,30 +705,28 @@ const SOCIALS = [
   { icon: "tiktok",    url: "https://www.tiktok.com/@leonexclsv_",           label: "TikTok" },
   { icon: "instagram", url: "https://www.instagram.com/dfw_leoky",           label: "Instagram" },
   { icon: "facebook",  url: "https://www.facebook.com/naifdangnan",          label: "Facebook" },
-  { icon: "roblox",    url: "https://www.roblox.com/users/3923534435/profile",  label: "Roblox" }
+  { icon: "roblox",    url: "https://www.roblox.com/users/3923534435/profile",  label: "Roblox" },
+  { icon: "spotify",   url: "https://open.spotify.com/playlist/0EpzfpMwBENOUUHAWMIgUI?si=8d208a249fb44c09",          label: "Spotify" }
 ];
-/* lyrics (sarili mong captions lang): dalawang paraan
-   1) lyrics: [[segundo, "linya"], [12.5, "isa pang linya"]]
-   2) lrc: "[00:12.50]linya\n[00:15.00]susunod na linya"   (LRC format)
-   iwan na [] / wala kung walang captions.
-   Ang "cover" ay pwedeng .jpg/.png/.gif O .mp4/.webm (mas magaan kaysa gif). */
+
+  
 const TRACKS = [
   { title: "White Lady", artist: "Uncle Dags feat. Buensa & Niño Armani", src: "White Lady - Uncle Dags (feat. Buensa & Niño Armani).mp3", cover: "blinsk.jpg", lyrics: [] },
   { title: "Luhod", artist: "Dreycruz", src: "luhod.mp3", cover: "leon3.jpg", lyrics: [] },
   { title: "5 Mil", artist: "HELLMERRY · Gaspari · Jazz Chillin · Scoop Dogg · Buddahbeads", src: "5-mil_2RPY2b9n.mp3", cover: "mask.gif", lyrics: [] }, 
   { title: "COUNT 2 10", artist: "gaspari x hellmerry", src: "COUNT 2 10 - gaspari x hellmerry (OLV).mp3", cover: "gaspari.png", lyrics: [] },
 ];
-const LOADING_GIF   = "leon1.mp4";   /* pwede ring "leon.mp4" / "leon.webm" */
-const LOADING_PHOTO = "naif.jpg";   /* bilog na photo sa loading screen; "" kung ayaw */
+const LOADING_GIF   = "leon1.mp4";   
+const LOADING_PHOTO = "naif.jpg";
 const LOADING_TEXT  = "Kung ang english ng matigas na bato ay hard rock, pwede ba kitang ma-hardfuck?";
 const LOADING_DELAY = 3000;
 const BIO = ["Theyluv • Leon", "Music • Young God", "HTRB3511", "Dm me on Discord!"];
 const WEATHER = { lat: 14.65, lon: 121.05, name: "Manila" };
 
 
-/* GIF sa mismong website (background). Pwede .gif/.webp o .mp4/.webm. Iwanang "" kung ayaw. */
+
 const SITE_GIF = "leon2.mp4";
-/* GIF/video sa background ng profile card (gitnang card) */
+
 const CARD_GIF = "leon2.mp4";
 /* ============================================= */
 
@@ -761,10 +754,9 @@ const PRESETS = [["auto", "Auto (cover)", null], ["mono", "Mono", null], ["viole
 const S = Object.assign({}, DEFAULTS);
 try { const old = JSON.parse(localStorage.getItem("leon-settings") || "{}"); if (old.look !== 2 && old.accent === "auto") delete old.accent; Object.assign(S, old); S.look = 2; } catch (_) {}
 if (S.theme !== "light") S.theme = "dark";
-if (!["blobs", "plain"].includes(S.bg)) S.bg = "blobs";
-S.gif = S.gif !== false;
+S.bg = "blobs"; S.gif = true; /* wala nang switch: laging naka-on */
 if (!PRESETS.some((p) => p[0] === S.accent)) S.accent = "auto";
-S.paused = !!S.paused;
+S.paused = false;
 const saveS = () => { try { localStorage.setItem("leon-settings", JSON.stringify(S)); } catch (_) {} };
 let noMotion = REDUCE || S.paused, starCol = "#fff", accRGB = null, coverUrl = null, accTok = 0;
 
@@ -861,7 +853,6 @@ function gifLayer(src, boxId, onClass) {
 const gifLayers = [gifLayer(SITE_GIF, "bgm", "gif-on"), gifLayer(CARD_GIF, "cardBg", "card-gif-on")];
 function applyGif() {
   gifLayers.forEach((L) => L.apply());
-  $("gifRow").hidden = gifLayers.every((L) => L.failed);
 }
 function applyBg() { document.body.setAttribute("data-bg", S.bg); }
 function applyMotion() {
@@ -1064,6 +1055,7 @@ const ICONS = {
   tiktok: '<path d="M14 3v11a4 4 0 1 1-4-4"/><path d="M14 3c.4 2.6 2.2 4.2 5 4.5"/>',
   instagram: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor"/>',
   roblox: '<rect x="5" y="5" width="14" height="14" rx="2" transform="rotate(15 12 12)"/><rect x="10" y="10" width="4" height="4" transform="rotate(15 12 12)"/>',
+  spotify: '<circle cx="12" cy="12" r="9"/><path d="M7.2 9.6c3.2-1 6.9-.7 9.8 1"/><path d="M7.8 12.6c2.7-.8 5.7-.5 8.1.9"/><path d="M8.5 15.4c2.1-.6 4.3-.4 6.2.7"/>',
   link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
   facebook: '<path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>'
 };
@@ -1593,8 +1585,8 @@ function renderActivity(acts) {
   setText("aKind", a ? (ACT_VERB[a.type] || "Playing") : "Activity");
   if (!a) {
     actTimes = null; $("aBar").hidden = true;
-    if (ic.dataset.k !== "idle") { ic.dataset.k = "idle"; ic.textContent = "💤"; }
-    setText("aNm", "Walang activity ngayon"); line("aDt", ""); line("aSt", ""); renderMore([]);
+    if (ic.dataset.k !== "idle") { ic.dataset.k = "idle"; ic.textContent = "🌑"; }
+    setText("aNm", "No Activity"); line("aDt", ""); line("aSt", ""); renderMore([]);
     flash("rAct", "idle"); return;
   }
   const emo = ACT_EMO[a.type] || "🎮";

@@ -642,6 +642,16 @@ html[data-theme="light"] .cardbg::after{background:linear-gradient(180deg,transp
   <a class="srv-join" id="srvJoin" target="_blank" rel="noopener noreferrer">Join</a>
 </aside>
 
+<!-- Server card 2 -->
+<aside class="srv" id="srv2" aria-label="Discord server 2">
+  <div class="srv-ic" id="srvIc2">#</div>
+  <div class="srv-in">
+    <div class="srv-n" id="srvN2">xenial</div>
+    <div class="srv-c" id="srvC2"><span class="on">– Online</span><span>– Members</span></div>
+  </div>
+  <a class="srv-join" id="srvJoin2" target="_blank" rel="noopener noreferrer">Join</a>
+</aside>
+
 <main class="stage" id="stage">
 
   <section class="card left" aria-label="Picture"><div class="frame"><img id="hero" alt="" decoding="async" loading="lazy"></div></section>
@@ -1471,6 +1481,26 @@ let actTimes = null;
   }
 }
 
+/* ---------- server card 2 (SERVER_LINK2) ---------- */
+{
+  const join2 = $("srvJoin2");
+  const code2 = SERVER_LINK2.trim().replace(/^(https?:\/\/)?(www\.)?(discord\.gg\/|discord(app)?\.com\/invite\/)/i, "").split(/[/?#]/)[0];
+  if (/^[\w-]+$/.test(code2)) {
+    join2.href = "https://discord.gg/" + code2;
+    fetch("https://discord.com/api/v10/invites/" + code2 + "?with_counts=true")
+      .then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then((j) => {
+        const g = j.guild; if (!g) return;
+        $("srvN2").textContent = g.name;
+        $("srvIc2").textContent = g.name.charAt(0);
+        if (g.icon) { const im = el("img"); im.alt = ""; im.onload = () => { $("srvIc2").textContent = ""; $("srvIc2").appendChild(im); }; im.src = "https://cdn.discordapp.com/icons/" + g.id + "/" + g.icon + ".png?size=128"; }
+        const c = $("srvC2"); c.textContent = "";
+        [[j.approximate_presence_count, " online", "on"], [j.approximate_member_count, " members", ""]].forEach(([n, t, k]) => { if (Number.isFinite(n)) c.appendChild(el("span", k, n.toLocaleString("en-US") + t)); });
+      })
+      .catch((e) => console.warn("Server 2 info:", e.message));
+  }
+}
+
 /* ---------- weather ---------- */
 fetch("https://api.open-meteo.com/v1/forecast?latitude=" + WEATHER.lat + "&longitude=" + WEATHER.lon + "&current_weather=true")
   .then((r) => r.json())
@@ -1834,14 +1864,14 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) { re
 
 /* ---------- awtomatikong pagkasya sa taas ng screen (computer lang) ---------- */
 {
-  const root = document.documentElement.style, srv = $("srv"), mid = document.querySelector(".mid");
+  const root = document.documentElement.style, srv = $("srv"), srv2 = $("srv2"), mid = document.querySelector(".mid");
   const desk = matchMedia("(min-width:1021px)");
   let raf = 0;
   const fitScreen = () => {
     raf = 0;
     if (!desk.matches) { root.removeProperty("--fit"); root.removeProperty("--used"); return; }
     /* offsetHeight = sukat bago i-zoom */
-    const top = srv.offsetHeight + parseFloat(getComputedStyle(srv).marginTop);
+    const top = srv.offsetHeight + srv2.offsetHeight + parseFloat(getComputedStyle(srv).marginTop) + parseFloat(getComputedStyle(srv2).marginTop);
     const need = top + mid.offsetHeight + 14 + 36; /* + pagitan sa taas at sa marquee */
     const z = Math.min(1, Math.floor(innerHeight / need * 1000) / 1000);
     root.setProperty("--fit", z);
@@ -1849,7 +1879,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) { re
   };
   const queue = () => { if (!raf) raf = requestAnimationFrame(fitScreen); };
   addEventListener("resize", queue);
-  if (window.ResizeObserver) { const ro = new ResizeObserver(queue); ro.observe(mid); ro.observe(srv); }
+  if (window.ResizeObserver) { const ro = new ResizeObserver(queue); ro.observe(mid); ro.observe(srv); ro.observe(srv2); }
   queue();
 }
 </script>

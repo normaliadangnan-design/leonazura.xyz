@@ -1896,7 +1896,8 @@ body.entered .svtitle{opacity:1;visibility:visible}
 @media(prefers-reduced-motion:reduce){.svtitle{animation:none}}
 @media(min-width:1021px){
   .stage{gap:22px;padding:24px 20px 36px;zoom:min(var(--fit,1),var(--fitw,1));min-height:calc(100vh / min(var(--fit,1),var(--fitw,1)))}
-  .svcol{margin-right:-10px}   /* idikit sa leon.png */
+  /* nasa gitna ang tatlong card; nakapuwesto sa gilid ang servers kaya hindi sila naitutulak pakanan */
+  .svcol{position:absolute;right:calc(50% + 572px);top:50%;transform:translateY(-50%)}
 }
 @media(max-width:1020px){
   .stage{padding-top:68px}
@@ -1916,7 +1917,7 @@ body.entered .svtitle{opacity:1;visibility:visible}
   /* wala nang server card sa taas, kaya huwag na itong isama sa auto-fit */
   cards.forEach((c) => Object.defineProperty(c, "offsetHeight", { get: () => 0 }));
   /* paliitin nang kaunti kapag makitid ang screen para magkasya ang apat */
-  const fitW = () => document.documentElement.style.setProperty("--fitw", Math.min(1, document.documentElement.clientWidth / 1440).toFixed(3));
+  const fitW = () => document.documentElement.style.setProperty("--fitw", Math.min(1, document.documentElement.clientWidth / 1716).toFixed(3));
   addEventListener("resize", fitW); fitW();
   dispatchEvent(new Event("resize"));
 })();

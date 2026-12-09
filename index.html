@@ -581,6 +581,38 @@ html[data-theme="light"] .cardbg::after{background:linear-gradient(180deg,transp
 #un{display:inline-flex;align-items:center;gap:.12em}
 #un:not(:empty)::before{content:"";width:1.05em;height:1.05em;flex:none;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8'/%3E%3C/svg%3E") center/contain no-repeat}
 </style>
+<script>
+/* ===== anti-inspect (deterrent lang; hindi ito 100% na proteksyon) ===== */
+(function () {
+  var stop = function (e) { e.preventDefault(); e.stopPropagation(); return false; };
+  addEventListener("contextmenu", stop, true);
+  addEventListener("dragstart", function (e) { if (e.target && e.target.tagName === "IMG") stop(e); }, true);
+  addEventListener("keydown", function (e) {
+    var k = (e.key || "").toLowerCase(), c = e.ctrlKey || e.metaKey;
+    if (e.keyCode === 123 || k === "f12"
+      || (c && e.shiftKey && (k === "i" || k === "j" || k === "c" || k === "k"))
+      || (c && (k === "u" || k === "s"))
+      || (e.metaKey && e.altKey && (k === "i" || k === "j" || k === "c" || k === "u"))) stop(e);
+  }, true);
+
+  var locked = false, coarse = matchMedia("(pointer:coarse)").matches;
+  function lock() {
+    if (locked) return; locked = true;
+    try { document.querySelectorAll("audio,video").forEach(function (m) { m.pause(); }); } catch (_) {}
+    document.documentElement.innerHTML = '<head><meta charset="utf-8"><title></title></head><body style="margin:0;background:#050505"></body>';
+  }
+  function open() {
+    if (!coarse && (outerWidth - innerWidth > 160 || outerHeight - innerHeight > 160)) return true;
+    var t = performance.now();
+    try { (new Function("debugger"))(); } catch (_) {}
+    return performance.now() - t > 100;
+  }
+  setInterval(function () { if (open()) lock(); }, 700);
+  /* kapag naisara na ang devtools at na-lock na, i-reload para bumalik ang page */
+  setInterval(function () { if (locked && !open()) location.reload(); }, 1500);
+  try { console.clear(); } catch (_) {}
+})();
+</script>
 </head>
 <body>
 
@@ -653,6 +685,7 @@ html[data-theme="light"] .cardbg::after{background:linear-gradient(180deg,transp
 </aside>
 
 <main class="stage" id="stage">
+  <img class="brand" src="HTRB_3511.png" alt="HTRB 3511" decoding="async" draggable="false">
 
   <section class="card left" aria-label="Picture"><div class="frame"><img id="hero" alt="" decoding="async" loading="lazy"></div></section>
 
@@ -1940,4 +1973,19 @@ body.entered .topnav{opacity:1;pointer-events:auto}
   <a href="index.html" class="cur" aria-current="page">Home</a>
   <a href="bots.html">Bots</a>
 </nav>
+
+<style>
+/* BOTS: yellow glow */
+.topnav a[href="bots.html"]{color:#ffc82e;text-shadow:0 0 6px rgba(255,200,46,.95),0 0 14px rgba(255,200,46,.7),0 0 28px rgba(255,200,46,.45)}
+.topnav a[href="bots.html"]:hover{color:#ffd95a}
+/* HTRB 3511 logo sa taas ng mga card */
+.brand{display:block;width:auto;max-width:86vw;pointer-events:none;-webkit-user-drag:none;opacity:0;transition:opacity .6s .2s;filter:drop-shadow(0 4px 14px rgba(0,0,0,.65))}
+body.entered .brand{opacity:1}
+@media(min-width:1021px){
+  .brand{position:absolute;left:50%;translate:-50% 0;z-index:2;height:clamp(48px,calc(50vh - var(--cardH,550px)/2 - 90px),100px);bottom:calc(50% + var(--cardH,550px)/2 + 24px)}
+}
+@media(max-width:1020px){
+  .brand{order:-1;height:60px;margin:0 auto -6px}
+}
+</style>
 </body>

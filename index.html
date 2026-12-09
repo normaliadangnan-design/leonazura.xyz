@@ -1921,35 +1921,23 @@ body.entered .svtitle{opacity:1;visibility:visible}
   addEventListener("resize", fitW); fitW();
   dispatchEvent(new Event("resize"));
 })();
- 
-  <!-- ===== TOP NAV: i-paste bago ang pinakahuling </body> sa index.html ===== -->
+
+
+</script>
+
+<!-- ===== TOP NAV ===== -->
 <style>
 .topnav{position:fixed;top:max(14px,env(safe-area-inset-top));left:50%;translate:-50% 0;z-index:8;display:flex;gap:4px;padding:6px;border-radius:999px;background:rgba(10,10,12,.82);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:0;pointer-events:none;transition:opacity .5s}
 body.entered .topnav{opacity:1;pointer-events:auto}
-.topnav a,.topnav button{border:0;background:none;color:#b4b4bb;font:700 .72rem "Inter",sans-serif;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;padding:11px 15px;border-radius:999px;cursor:pointer;white-space:nowrap}
-.topnav a:hover,.topnav button:hover{color:#fff}
+.topnav a{color:#b4b4bb;font:700 .72rem "Inter",sans-serif;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;padding:11px 16px;border-radius:999px;white-space:nowrap}
+.topnav a:hover{color:#fff}
 .topnav .cur{background:#26262b;color:#fff}
-.topnav .dc{background:#ffc82e;color:#1a1200}
-.topnav .dc:hover{color:#1a1200;filter:brightness(1.08)}
-.topnav a:focus-visible,.topnav button:focus-visible{outline:2px solid #ffc82e;outline-offset:2px}
+.topnav a:focus-visible{outline:2px solid #ffc82e;outline-offset:2px}
 /* iwas sa settings button sa kanang taas */
-@media(max-width:560px){.topnav a,.topnav button{padding:10px 10px;font-size:.66rem}}
+@media(max-width:560px){.topnav{left:12px;translate:0 0}.topnav a{padding:10px 12px;font-size:.66rem}}
 </style>
 <nav class="topnav" aria-label="Main">
   <a href="index.html" class="cur" aria-current="page">Home</a>
   <a href="bots.html">Bots</a>
-  <button type="button" id="navSound">Sound on</button>
-  <a href="https://discord.gg/UsgPa8sQV8" class="dc" target="_blank" rel="noopener noreferrer">Discord</a>
 </nav>
-<script>
-/* Sound on/off: gumagamit ng audio at toggleMute() ng main page */
-(function () {
-  const b = document.getElementById("navSound");
-  const sync = () => { b.textContent = audio.muted || audio.volume === 0 ? "Sound off" : "Sound on"; };
-  b.addEventListener("click", () => { toggleMute(); sync(); });
-  audio.addEventListener("volumechange", sync);
-  sync();
-})();
-
-</script>
 </body>
